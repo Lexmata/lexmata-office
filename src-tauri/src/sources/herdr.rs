@@ -313,4 +313,33 @@ mod tests {
         assert!(parse_snapshot("not json").is_err());
         assert!(parse_snapshot(r#"{"id":"x"}"#).is_err());
     }
+
+    /// Prints what herdr reports on every host. Run with
+    /// `cargo test live_snapshot -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore = "needs herdr running on this machine"]
+    async fn live_snapshot() {
+        let source = HerdrSource::new();
+        for host in crate::sources::host::discover().await {
+            match source.poll(&host).await {
+                Ok(observations) => {
+                    println!("{host}: {} agents", observations.len());
+                    for o in observations {
+                        let repo = o.repo.as_ref().map(|r| {
+                            format!("{} @ {:?} wt={}", r.name, r.branch, r.worktree.is_some())
+                        });
+                        println!(
+                            "  {} {:?} {:?} {:?} {}",
+                            o.id,
+                            o.kind,
+                            o.status,
+                            repo,
+                            o.title.unwrap_or_default()
+                        );
+                    }
+                }
+                Err(err) => println!("{host}: error {err:#}"),
+            }
+        }
+    }
 }
