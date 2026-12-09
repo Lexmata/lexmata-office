@@ -1,19 +1,27 @@
 <script lang="ts">
   import { T } from '@threlte/core';
   import { OrbitControls } from '@threlte/extras';
-  import Desk from './Desk.svelte';
+  import { onMount } from 'svelte';
+  import { workerStore } from '../state/workers.svelte';
+  import { layoutPods, roomSizeFor, type Pod as PodLayout } from './layout';
+  import Pod from './Pod.svelte';
   import Room from './Room.svelte';
 
-  // A 2x2 pod of desks facing each other.
-  const pod: { position: [number, number, number]; rotation: number }[] = [
-    { position: [-0.85, 0, -0.55], rotation: Math.PI },
-    { position: [0.85, 0, -0.55], rotation: Math.PI },
-    { position: [-0.85, 0, 0.55], rotation: 0 },
-    { position: [0.85, 0, 0.55], rotation: 0 },
-  ];
+  onMount(() => {
+    const stop = workerStore.connect();
+    return () => void stop.then((fn) => fn());
+  });
+
+  const pods = $derived(layoutPods(workerStore.workers.values()));
+  // An empty pod keeps the office from looking abandoned before anyone arrives.
+  const shown = $derived<PodLayout[]>(
+    pods.length > 0 ? pods : [{ key: 'empty', name: 'No agents yet', host: 'local', position: [0, 0, 0], seats: [] }],
+  );
+  const roomSize = $derived(roomSizeFor(shown.length));
+  const half = $derived(roomSize / 2 + 1);
 </script>
 
-<T.OrthographicCamera makeDefault position={[12, 12, 12]} zoom={85} near={-50} far={200}>
+<T.OrthographicCamera makeDefault position={[12, 12, 12]} zoom={(85 * 9) / roomSize} near={-50} far={200}>
   <OrbitControls
     enableDamping
     target={[0, 0.5, 0]}
@@ -33,17 +41,15 @@
   intensity={2.2}
   castShadow
   shadow.mapSize={[2048, 2048]}
-  shadow.camera.left={-7}
-  shadow.camera.right={7}
-  shadow.camera.top={7}
-  shadow.camera.bottom={-7}
+  shadow.camera.left={-half}
+  shadow.camera.right={half}
+  shadow.camera.top={half}
+  shadow.camera.bottom={-half}
   shadow.bias={-0.0005}
 />
 
-<Room />
+<Room size={roomSize} />
 
-<T.Group position={[0.5, 0, 0.5]}>
-  {#each pod as desk, i (i)}
-    <Desk position={desk.position} rotation={desk.rotation} />
-  {/each}
-</T.Group>
+{#each shown as pod (pod.key)}
+  <Pod {pod} />
+{/each}

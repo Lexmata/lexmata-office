@@ -15,6 +15,8 @@
     expression?: ExpressionName | Expression;
     position?: Vec3;
     rotation?: number;
+    /** Extra scale on top of the DNA's height. */
+    scale?: number;
     pose?: Pose;
     outline?: boolean;
     joints?: Partial<Record<JointName, Group>>;
@@ -25,6 +27,7 @@
     expression = 'content',
     position = [0, 0, 0],
     rotation = 0,
+    scale = 1,
     pose,
     outline = true,
     joints = $bindable(),
@@ -44,7 +47,7 @@
 </script>
 
 <T.Group bind:ref={root} {position} rotation.y={rotation}>
-  <Rig scale={dna.height} {pose} bind:joints>
+  <Rig scale={dna.height * scale} {pose} bind:joints>
     {#snippet part(name)}
       <BodyPart joint={name} {dna} />
       {#if name === 'head'}
