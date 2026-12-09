@@ -8,6 +8,7 @@ A Tauri desktop app that shows the AI agents running on this machine (herdr pane
 - **Frontend:** Svelte 5 + Threlte (`@threlte/core`, `@threlte/extras`) on Three.js, built with Vite and managed with pnpm.
 - **Characters:** procedural chibi workers, more detailed than primitive blobs (see "Characters"). No external character assets in v1.
 - **Primary data source:** herdr. Kiro and standalone Claude are added behind the same `Source` trait.
+- **Platform:** a native Windows build, for GPU-accelerated WebView2 rendering. The agents mostly run inside WSL (Ubuntu), so every source has to reach agents both on Windows and in WSL (see "Reaching WSL").
 
 Versions are confirmed with `pnpm view` / `cargo info` at scaffold time. As of this spec: `@threlte/core` 8.7, `@threlte/extras` 9.23, `three` 0.187, `svelte` 5.60, `@tauri-apps/cli` and `@tauri-apps/api` 2.13. The crates.io `tauri` crate's newest release is 3.0.0-alpha.6; we use the latest stable 2.x crate to match the 2.13 CLI and API.
 
@@ -34,6 +35,15 @@ struct Worker {
 | `HerdrSource` | `herdr api snapshot` (socket API when available) | Fields used: `agent`, `agent_status`, `cwd`, `workspace_id`, `pane_id`, `focused`, `terminal_title_stripped`, `state_change_seq`, `completion_seq`. Poll every 1s and diff on `state_change_seq`, or subscribe if the socket schema offers events. |
 | `KiroSource` | `~/.kiro/session-leases`, `~/.kiro/session-index/*.jsonl`, `~/.kiro/sessions/cli/*.history` | A lease means the session is live; history mtime is the activity heartbeat. |
 | `ClaudeSource` | Running `claude` processes plus transcript JSONL files under every Claude profile's `projects/` directory | The last transcript event gives the status: a tool call or assistant streaming means Working; a pending permission or question means NeedsInput. |
+
+### Reaching WSL
+
+Each source runs once per **host**: the Windows host, plus each WSL distro listed by `wsl.exe -l -q`.
+
+- herdr: on Windows, run `herdr.exe api snapshot`. For WSL, run `wsl.exe -d <distro> -e herdr api snapshot` (one long-lived process per distro if the socket API supports streaming).
+- Kiro and Claude files are read directly over `\\wsl.localhost\<distro>\home\<user>\...`. Processes inside WSL are listed with `wsl.exe -d <distro> -e ps`.
+- Commands (`focus`, `read`, `prompt`) go to the herdr instance on the worker's host.
+- The worker id includes the host, so identical cwds on different hosts never collide.
 
 A `Merger` dedupes workers seen by more than one source (match on cwd + PID, herdr wins), then emits `office://delta` events (added / updated / removed) to the frontend. A small hysteresis (about 1.5s) stops status flicker from reaching the scene.
 
@@ -149,5 +159,4 @@ src/
 
 ## Open questions
 
-- Run inside WSLg or as a native Windows build? This spec assumes WSLg (Linux build) for v1.
 - Mini mode and tray in v1 or later? The milestones currently place them in 5 and 7.

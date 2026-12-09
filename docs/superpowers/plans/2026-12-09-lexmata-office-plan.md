@@ -1,6 +1,6 @@
 # Lexmata Office: implementation plan
 
-Spec: `docs/superpowers/specs/2026-12-09-lexmata-office-design.md`. Target: Linux build run under WSLg.
+Spec: `docs/superpowers/specs/2026-12-09-lexmata-office-design.md`. Target: native Windows build (WebView2, GPU), developed in the Windows checkout. It reads agents on Windows and in WSL.
 
 Every milestone is a `feature/*` branch off `develop`, merged by squash PR. Each task ends with `pnpm check`, `pnpm test`, and `cargo clippy` / `cargo nextest run` in `src-tauri` (with `CARGO_TARGET_DIR` pointed at the main checkout's shared `target/`).
 
@@ -11,7 +11,7 @@ Every milestone is a `feature/*` branch off `develop`, merged by squash PR. Each
 3. Generate icons with `pnpm tauri icon` from a placeholder 1024px PNG.
 4. Office scene v0: `App.svelte` > `<Canvas>` > `Scene.svelte`, with an orthographic isometric camera (`OrbitControls` limited to pan, zoom and a small rotate range), a floor, two walls, a window, ambient and directional light with soft shadows, and a shared toon gradient texture (`lib/office/toon.ts`).
 5. `Desk.svelte`: a rounded desk, monitor, keyboard, chair and mug, using toon materials.
-6. Verify: `pnpm tauri dev` opens the window in WSLg, and `pnpm check` and `pnpm test` pass.
+6. Verify: `pnpm tauri dev` opens the window (first in WSLg, then natively on Windows), and `pnpm check` and `pnpm test` pass. On Windows, set `bundle.targets` to include `msi`/`nsis`.
 7. Remove the old placeholder Cargo binary (root `Cargo.toml` / `src/main.rs`), which the main checkout has as untracked files.
 
 ## M2: Characters (`feature/characters`)
@@ -27,7 +27,7 @@ Every milestone is a `feature/*` branch off `develop`, merged by squash PR. Each
 ## M3: Herdr live data (`feature/herdr-source`)
 
 1. `sources/mod.rs`: the `Source` trait, plus the `Worker`, `WorkerStatus` and `AgentKind` types (serde, camelCase).
-2. `sources/herdr.rs`: run `herdr api snapshot` and parse it. Map `agent_status` to `WorkerStatus`. Find the repo root and branch via `git -C <cwd>`. Fixture tests use a captured snapshot.
+2. `sources/host.rs`: enumerate hosts (Windows plus `wsl.exe -l -q` distros) and run a command on a given host. `sources/herdr.rs`: run `herdr api snapshot` on each host and parse it. Map `agent_status` to `WorkerStatus`. Find the repo root and branch via `git -C <cwd>`. Fixture tests use a captured snapshot.
 3. `merger.rs`: dedupe, 1.5s hysteresis and the delta computation, with unit tests.
 4. A Tokio poll loop that emits `office://delta`. The `snapshot` command returns the current list.
 5. `lib/state/workers.svelte.ts`: a runes store fed by `snapshot` plus deltas. Pod layout groups workers by repo.
