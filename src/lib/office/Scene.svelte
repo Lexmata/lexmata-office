@@ -9,11 +9,22 @@
   import Actor from './Actor.svelte';
   import { ActorRegistry } from './actors';
   import { fixtures, obstacles } from './fixtures';
+  import { hourOf, lightingAt } from './lighting';
   import { layoutPods, roomSizeFor, type Pod as PodLayout } from './layout';
   import Pod from './Pod.svelte';
   import Room from './Room.svelte';
 
   interactivity();
+
+  // Light follows the local clock; `?hour=21` pins it, for checking the night look.
+  const pinned = Number.parseFloat(new URLSearchParams(location.search).get('hour') ?? '');
+  let hour = $state(Number.isFinite(pinned) ? pinned : hourOf(new Date()));
+  onMount(() => {
+    if (Number.isFinite(pinned)) return;
+    const timer = setInterval(() => (hour = hourOf(new Date())), 30_000);
+    return () => clearInterval(timer);
+  });
+  const light = $derived(lightingAt(hour));
 
   let connectedAt = performance.now();
   onMount(() => {
@@ -97,11 +108,16 @@
   />
 </T.OrthographicCamera>
 
-<T.AmbientLight intensity={1.1} color="#fff4e8" />
-<T.HemisphereLight args={['#fff8ef', '#d9c7b3', 0.6]} />
+<T.AmbientLight intensity={light.ambient.intensity} color={light.ambient.color} />
+<T.HemisphereLight
+  color={light.hemisphere.sky}
+  groundColor={light.hemisphere.ground}
+  intensity={light.hemisphere.intensity}
+/>
 <T.DirectionalLight
-  position={[6, 10, 4]}
-  intensity={2.2}
+  position={light.sun.position}
+  color={light.sun.color}
+  intensity={light.sun.intensity}
   castShadow
   shadow.mapSize={[2048, 2048]}
   shadow.camera.left={-half}
@@ -113,13 +129,14 @@
 
 <Room
   size={roomSize}
+  sky={light.sky}
   {doorOpen}
   onfloormove={(p) => (cursor = lifted.set(p.x, 1.1, p.z).clone())}
   onfloorleave={() => (cursor = null)}
 />
 
 {#each shown as pod (pod.key)}
-  <Pod {pod} />
+  <Pod {pod} lamps={light.lamps} />
 {/each}
 
 {#each actors as actor (actor.id)}

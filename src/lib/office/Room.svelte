@@ -8,6 +8,8 @@
 
   type Props = {
     size?: number;
+    /** What the window shows; follows the time of day. */
+    sky?: string;
     /** Someone is near the door: swing it open. */
     doorOpen?: boolean;
     /** Floor pointer events, for the cursor look-at. */
@@ -15,7 +17,7 @@
     onfloorleave?: () => void;
   };
 
-  let { size = 9, doorOpen = false, onfloormove, onfloorleave }: Props = $props();
+  let { size = 9, sky = palette.sky, doorOpen = false, onfloormove, onfloorleave }: Props = $props();
 
   const wallHeight = 3.2;
   const DOOR_W = 0.9;
@@ -58,8 +60,9 @@
   <T.Mesh position={[1.5, 0.3, 0.11]} material={toon(palette.windowFrame)}>
     <T.BoxGeometry args={[2.6, 1.6, 0.04]} />
   </T.Mesh>
-  <T.Mesh position={[1.5, 0.3, 0.135]} material={toon(palette.sky)}>
+  <T.Mesh position={[1.5, 0.3, 0.135]}>
     <T.PlaneGeometry args={[2.4, 1.4]} />
+    <T.MeshBasicMaterial color={sky} />
   </T.Mesh>
   <T.Mesh position={[1.5, 0.3, 0.14]} material={toon(palette.windowFrame)}>
     <T.BoxGeometry args={[0.06, 1.4, 0.02]} />
