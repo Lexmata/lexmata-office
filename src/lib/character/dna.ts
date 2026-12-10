@@ -1,6 +1,6 @@
 import { Rng } from './prng';
 
-export type KindClass = 'claude' | 'kiro' | 'other';
+export type KindClass = 'claude' | 'kiro' | 'opencode' | 'other';
 
 export const HAIR_STYLES = ['bob', 'spiky', 'bun', 'ponytail', 'curly', 'buzz', 'long'] as const;
 export type HairStyle = (typeof HAIR_STYLES)[number];
@@ -38,8 +38,11 @@ export const PALETTES = {
   accent: ['#4fb3a5', '#e0b84f', '#d96b8a', '#6b9be0', '#7cc46b'],
 } as const;
 
-/** Signature colours worn by Claude and Kiro workers. */
-export const KIND_COLORS = { claude: '#e8834a', kiro: '#8a5cd6' } as const;
+/** Signature outer-layer colours worn by Claude, Kiro and OpenCode workers. */
+export const KIND_COLORS = { claude: '#e8834a', kiro: '#8a5cd6', opencode: '#3d4452' } as const;
+
+/** Lanyard and trim colour per signature kind; OpenCode's charcoal gets a mint accent. */
+export const KIND_ACCENTS = { claude: '#e8834a', kiro: '#8a5cd6', opencode: '#5fd3a8' } as const;
 
 export type CharacterDna = {
   kind: KindClass;
@@ -63,10 +66,10 @@ export type CharacterDna = {
   keychain: boolean;
 };
 
-/** Collapse a free-form agent kind into the three looks we render. */
+/** Collapse a free-form agent kind into the looks we render. */
 export function kindClass(kind: string): KindClass {
   const k = kind.trim().toLowerCase();
-  return k === 'claude' || k === 'kiro' ? k : 'other';
+  return k === 'claude' || k === 'kiro' || k === 'opencode' ? k : 'other';
 }
 
 /** Whether `next` can be worn alongside `chosen`. */
@@ -91,7 +94,7 @@ export function dnaFor(seed: string, kind: string): CharacterDna {
   const eyes = { shape: rng.pick(EYE_SHAPES), iris: rng.pick(PALETTES.iris) };
   const shirt = { style: rng.pick(SHIRT_STYLES), color: rng.pick(PALETTES.shirt) };
 
-  // Claude and Kiro always wear their signature outer layer.
+  // Signature kinds always wear their outer layer.
   const outerStyle =
     cls === 'other' ? rng.pick(OUTER_STYLES) : rng.pick(OUTER_STYLES.filter((s) => s !== 'none'));
   const outerColor = cls === 'other' ? rng.pick(PALETTES.outerNeutral) : KIND_COLORS[cls];
@@ -106,7 +109,7 @@ export function dnaFor(seed: string, kind: string): CharacterDna {
     if (compatible(accessories, next)) accessories.push(next);
   }
 
-  const accent = cls === 'other' ? rng.pick(PALETTES.accent) : KIND_COLORS[cls];
+  const accent = cls === 'other' ? rng.pick(PALETTES.accent) : KIND_ACCENTS[cls];
 
   return {
     kind: cls,

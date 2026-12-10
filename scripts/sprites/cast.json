@@ -72,6 +72,34 @@
       "description": "Medium-brown skin. Short black buzz cut, small silver earring. Purple bomber jacket over a black tee, a tiny white ghost keychain dangling from the belt, beige chinos, black sneakers."
     },
     {
+      "id": "opencode-nao",
+      "kind": "opencode",
+      "name": "Nao",
+      "gender": "male",
+      "description": "Light skin. Messy black hair with one mint-green streak, rectangular glasses. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black jogger pants, white-and-mint sneakers."
+    },
+    {
+      "id": "opencode-rin",
+      "kind": "opencode",
+      "name": "Rin",
+      "gender": "female",
+      "description": "Medium skin. Shoulder-length mint-teal hair with a small hairpin, sleepy confident eyes. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Grey pleated skirt, black knee socks, white sneakers."
+    },
+    {
+      "id": "opencode-dex",
+      "kind": "opencode",
+      "name": "Dex",
+      "gender": "male",
+      "description": "Deep brown skin. Short black twists, a small gold stud earring. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Dark cargo pants, chunky white sneakers."
+    },
+    {
+      "id": "opencode-ivy",
+      "kind": "opencode",
+      "name": "Ivy",
+      "gender": "female",
+      "description": "Fair freckled skin. Wavy auburn hair in a low ponytail, charcoal beanie. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black leggings, mint-green high-top sneakers."
+    },
+    {
       "id": "other-aki",
       "kind": "other",
       "name": "Aki",

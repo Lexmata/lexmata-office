@@ -4,6 +4,7 @@ import {
   EYE_SHAPES,
   HAIR_STYLES,
   HEADWEAR,
+  KIND_ACCENTS,
   KIND_COLORS,
   PALETTES,
   dnaFor,
@@ -103,5 +104,19 @@ describe('dnaFor', () => {
     expect(kindClass(' Claude ')).toBe('claude');
     expect(kindClass('KIRO')).toBe('kiro');
     expect(kindClass('codex')).toBe('other');
+  });
+});
+
+describe('opencode workers', () => {
+  it('get their own kind and signature look', () => {
+    expect(kindClass('OpenCode')).toBe('opencode');
+    for (let i = 0; i < 20; i++) {
+      const dna = dnaFor(`/repo/${i}`, 'opencode');
+      expect(dna.kind).toBe('opencode');
+      expect(dna.outfit.outer.style).not.toBe('none');
+      expect(dna.outfit.outer.color).toBe(KIND_COLORS.opencode);
+      expect(dna.accent).toBe(KIND_ACCENTS.opencode);
+      expect(dna.keychain).toBe(false);
+    }
   });
 });
