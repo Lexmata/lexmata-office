@@ -1,0 +1,21 @@
+/** Pastel office palette. */
+export const palette = {
+  floor: '#e9d8c4',
+  floorTrim: '#d4bfa6',
+  wall: '#f4ece1',
+  wallTrim: '#c9b49b',
+  windowFrame: '#ffffff',
+  sky: '#bfe3f2',
+  deskTop: '#e3b98f',
+  deskLeg: '#8a6f5a',
+  monitor: '#3b3f4a',
+  screen: '#9fd8cb',
+  keyboard: '#f2f2f2',
+  chair: '#7aa6c2',
+  chairBase: '#5b6470',
+  mug: '#f28f8f',
+  plantPot: '#d98e6a',
+  plant: '#7fbf7f',
+  cooler: '#cfe8f5',
+  coolerBody: '#f7f7f7',
+} as const;
