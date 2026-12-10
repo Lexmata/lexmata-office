@@ -16,9 +16,14 @@ const CAST: [repo: string, kind: string, title: string][] = [
   ['corevpn', 'claude', 'Release notes'],
 ];
 
+/** The last cast member pops out for a while every minute, to show arrivals and departures. */
+const VISITOR_PRESENT_SECS = 40;
+
 export function demoWorkers(nowMs: number): Worker[] {
   const secs = Math.floor(nowMs / 1000);
-  return CAST.map(([repo, kind, title], i) => {
+  const visitorIn = secs % 60 < VISITOR_PRESENT_SECS;
+  const cast = visitorIn ? CAST : CAST.slice(0, -1);
+  return cast.map(([repo, kind, title], i) => {
     const step = Math.floor(secs / STEP_SECS) + i * 3;
     return {
       id: `fake:local:${i}`,

@@ -1,17 +1,39 @@
 <script lang="ts">
-  import { T } from '@threlte/core';
+  import { T, useTask } from '@threlte/core';
   import type { Snippet } from 'svelte';
+  import { AdditiveBlending, type Group } from 'three';
+  import type { WorkerStatus } from '../state/types';
   import { palette } from './palette';
+  import { SCREEN } from './status';
   import { toon } from './toon';
 
   type Props = {
     position?: [number, number, number];
     rotation?: number;
+    /** Status of whoever sits here; the screen is off for an empty desk. */
+    status?: WorkerStatus | null;
     /** Whoever sits here, rendered in desk space (chair at +z, monitor at -z). */
     children?: Snippet;
   };
 
-  let { position = [0, 0, 0], rotation = 0, children }: Props = $props();
+  let { position = [0, 0, 0], rotation = 0, status = null, children }: Props = $props();
+
+  const screen = $derived(SCREEN[status ?? 'off']);
+
+  // Lines of "code" scrolling up the screen while working.
+  const LINES = 7;
+  const widths = Array.from({ length: LINES }, (_, i) => 0.18 + ((i * 37) % 11) / 30);
+  const indents = Array.from({ length: LINES }, (_, i) => ((i * 5) % 3) * 0.04);
+  let code = $state<Group>();
+  let scroll = 0;
+  useTask(
+    (dt) => {
+      if (!code) return;
+      scroll = (scroll + dt * 0.09) % (0.34 / LINES);
+      code.position.y = scroll;
+    },
+    { running: () => status === 'working' },
+  );
 
   const legs: [number, number][] = [
     [-0.7, -0.35],
@@ -43,9 +65,38 @@
     <T.Mesh position.y={0.42} castShadow material={toon(palette.monitor)}>
       <T.BoxGeometry args={[0.78, 0.46, 0.05]} />
     </T.Mesh>
-    <T.Mesh position={[0, 0.42, 0.027]} material={toon(palette.screen)}>
+    <T.Mesh position={[0, 0.42, 0.027]}>
       <T.PlaneGeometry args={[0.7, 0.38]} />
+      <T.MeshBasicMaterial color={screen.color} />
     </T.Mesh>
+    {#if status === 'working'}
+      <T.Group position={[-0.3, 0.42, 0.029]}>
+        <T.Group bind:ref={code}>
+          {#each widths as w, i (i)}
+            {@const y = 0.15 - (i * 0.34) / LINES}
+            {#if y > -0.16}
+              <T.Mesh position={[indents[i]! + w / 2, y, 0]}>
+                <T.PlaneGeometry args={[w, 0.016]} />
+                <T.MeshBasicMaterial color={i % 3 === 0 ? '#5fa8d3' : i % 3 === 1 ? '#3d7d6c' : '#b07cc6'} />
+              </T.Mesh>
+            {/if}
+          {/each}
+        </T.Group>
+      </T.Group>
+    {/if}
+    {#if screen.glow > 0}
+      <!-- soft glow spilling forward from the screen -->
+      <T.Mesh position={[0, 0.42, 0.06]}>
+        <T.PlaneGeometry args={[1.05, 0.7]} />
+        <T.MeshBasicMaterial
+          color={screen.color}
+          transparent
+          opacity={screen.glow}
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </T.Mesh>
+    {/if}
   </T.Group>
 
   <!-- keyboard and mug -->
