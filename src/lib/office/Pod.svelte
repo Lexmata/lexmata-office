@@ -20,13 +20,15 @@
 
 <T.Group position={pod.position}>
   {#each DESKS as desk, i (i)}
-    <Desk position={desk.position} rotation={desk.rotation} status={occupants.get(i)?.worker.status ?? null} />
+    <Desk position={desk.position} rotation={desk.rotation} status={occupants.get(i)?.worker.status ?? null}
+      papers={Math.min(8, occupants.get(i)?.worker.completions ?? 0)}
+    />
   {/each}
 
   <!-- pendant lamp over the middle of the pod -->
-  <T.Group position.y={2.75}>
-    <T.Mesh position.y={0.35} material={toon('#5b6470')}>
-      <T.CylinderGeometry args={[0.012, 0.012, 0.7, 6]} />
+  <T.Group position.y={3.05}>
+    <T.Mesh position.y={0.2} material={toon('#5b6470')}>
+      <T.CylinderGeometry args={[0.012, 0.012, 0.4, 6]} />
     </T.Mesh>
     <T.Mesh castShadow material={toon('#f2e6d0')}>
       <T.ConeGeometry args={[0.32, 0.26, 20, 1, true]} />
@@ -36,7 +38,7 @@
       <T.MeshBasicMaterial color={lamps > 0.05 ? '#fff2c4' : '#e8e2d6'} />
     </T.Mesh>
     {#if lamps > 0.05}
-      <T.PointLight position.y={-0.3} color="#ffd9a0" intensity={lamps * 6} distance={5.5} decay={1.6} />
+      <T.PointLight position.y={-0.4} color="#ffd9a0" intensity={lamps * 6} distance={6} decay={1.6} />
     {/if}
   </T.Group>
 

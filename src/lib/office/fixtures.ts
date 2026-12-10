@@ -14,6 +14,10 @@ export function fixtures(size: number) {
     door: { position: [-half, -half + 2.4] as Point, spawn: [-half + 0.45, -half + 2.4] as Point },
     cooler: { position: [-half + 0.6, 2] as Point, spot: [-half + 1.25, 2] as Point },
     plant: { position: [-half + 0.7, -half + 0.7] as Point },
+    /** On the back wall, left of the window. */
+    whiteboard: [-half + 2.4, 1.75, -half + 0.13] as [number, number, number],
+    /** On the back wall, right of the window. */
+    trophies: [half - 1.0, 1.55, -half + 0.25] as [number, number, number],
   };
 }
 

@@ -4,6 +4,8 @@
   import { onMount } from 'svelte';
   import { Vector3 } from 'three';
   import { NavGrid } from '../anim/nav';
+  import { trophiesFor } from '../state/tally';
+  import { tally } from '../state/tally.svelte';
   import { workerStore } from '../state/workers.svelte';
   import type { Worker } from '../state/types';
   import Actor from './Actor.svelte';
@@ -13,6 +15,8 @@
   import { layoutPods, roomSizeFor, type Pod as PodLayout } from './layout';
   import Pod from './Pod.svelte';
   import Room from './Room.svelte';
+  import TrophyShelf from './TrophyShelf.svelte';
+  import Whiteboard from './Whiteboard.svelte';
 
   interactivity();
 
@@ -83,6 +87,11 @@
 
   const registry = new ActorRegistry();
 
+  $effect(() => {
+    if (workerStore.mode !== 'connecting') tally.observe(workerStore.workers.values());
+  });
+  const place = $derived(fixtures(roomSize));
+
   // The door swings open while anyone is near it.
   let doorOpen = $state(false);
   useTask(() => {
@@ -134,6 +143,9 @@
   onfloormove={(p) => (cursor = lifted.set(p.x, 1.1, p.z).clone())}
   onfloorleave={() => (cursor = null)}
 />
+
+<Whiteboard position={place.whiteboard} count={tally.total} />
+<TrophyShelf position={place.trophies} trophies={trophiesFor(tally.total)} />
 
 {#each shown as pod (pod.key)}
   <Pod {pod} lamps={light.lamps} />
