@@ -1,4 +1,12 @@
-import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat } from 'three';
+import {
+  Color,
+  DataTexture,
+  FrontSide,
+  MeshToonMaterial,
+  NearestFilter,
+  RedFormat,
+  type Side,
+} from 'three';
 
 /** Brightness levels of the shared cel-shading ramp, darkest first. */
 export const TOON_STEPS = [110, 175, 225, 255] as const;
@@ -19,12 +27,16 @@ export function toonGradient(): DataTexture {
 
 const cache = new Map<string, MeshToonMaterial>();
 
-/** Cached toon material for a colour, so identical props share one material. */
-export function toon(color: string): MeshToonMaterial {
-  const key = new Color(color).getHexString();
+/**
+ * Cached toon material for a colour, so identical props share one material.
+ * Pass `DoubleSide` for open shells (hair, hoods, open jackets).
+ */
+export function toon(color: string, side: Side = FrontSide): MeshToonMaterial {
+  const hex = new Color(color).getHexString();
+  const key = `${hex}:${side}`;
   let material = cache.get(key);
   if (!material) {
-    material = new MeshToonMaterial({ color: `#${key}`, gradientMap: toonGradient() });
+    material = new MeshToonMaterial({ color: `#${hex}`, gradientMap: toonGradient(), side });
     cache.set(key, material);
   }
   return material;
