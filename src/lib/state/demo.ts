@@ -34,7 +34,7 @@ export function demoWorkers(nowMs: number): Worker[] {
       repo: { root: `/fake/${repo}`, name: repo, branch: i % 2 ? 'feature/fake' : 'develop', worktree: null },
       title,
       status: CYCLE[step % CYCLE.length]!,
-      completions: Math.floor(step / CYCLE.length),
+      completions: Math.floor(step / CYCLE.length) % 40,
       focused: i === 0,
       sinceMs: (Math.floor(secs / STEP_SECS) * STEP_SECS) * 1000,
     };
