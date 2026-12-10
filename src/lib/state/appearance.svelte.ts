@@ -3,6 +3,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { dnaFor, kindClass, type CharacterDna } from '../character/dna';
 
 const STORAGE_KEY = 'lexmata-office:dna';
+const SPRITE_PREFIX = 'sprite|';
 
 /** Key under which a worker's look is saved: the same seed and kind always look the same. */
 export const appearanceKey = (seed: string, kind: string): string => `${kindClass(kind)}|${seed}`;
@@ -17,6 +18,8 @@ function looksLikeDna(value: unknown): value is CharacterDna {
 /** Customised appearances, layered over the generated DNA and persisted. */
 class Appearance {
   readonly overrides = new SvelteMap<string, CharacterDna>();
+  /** Chosen cast member per worker, for the sprite style. Saved under `sprite|<key>`. */
+  readonly sprites = new SvelteMap<string, string>();
   #loaded: Promise<void> | undefined;
 
   load(): Promise<void> {
@@ -29,7 +32,14 @@ class Appearance {
       } catch (err) {
         console.warn('[office] could not load appearances', err);
       }
-      for (const [key, dna] of Object.entries(saved)) if (looksLikeDna(dna)) this.overrides.set(key, dna);
+      for (const [key, value] of Object.entries(saved)) {
+        if (key.startsWith(SPRITE_PREFIX)) {
+          const sprite = (value as { sprite?: unknown } | null)?.sprite;
+          if (typeof sprite === 'string') this.sprites.set(key.slice(SPRITE_PREFIX.length), sprite);
+        } else if (looksLikeDna(value)) {
+          this.overrides.set(key, value);
+        }
+      }
     })();
     return this.#loaded;
   }
@@ -46,11 +56,27 @@ class Appearance {
     const key = appearanceKey(seed, kind);
     if (dna) this.overrides.set(key, dna);
     else this.overrides.delete(key);
-    if (isTauri()) {
-      await invoke('save_dna', { key, dna });
-    } else {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(this.overrides)));
-    }
+    if (isTauri()) await invoke('save_dna', { key, dna });
+    else this.#saveLocal();
+  }
+
+  /** The cast member chosen for a worker, if any. */
+  sprite(seed: string, kind: string): string | undefined {
+    return this.sprites.get(appearanceKey(seed, kind));
+  }
+
+  async saveSprite(seed: string, kind: string, id: string | null): Promise<void> {
+    const key = appearanceKey(seed, kind);
+    if (id) this.sprites.set(key, id);
+    else this.sprites.delete(key);
+    if (isTauri()) await invoke('save_dna', { key: SPRITE_PREFIX + key, dna: id ? { sprite: id } : null });
+    else this.#saveLocal();
+  }
+
+  #saveLocal(): void {
+    const all: Record<string, unknown> = Object.fromEntries(this.overrides);
+    for (const [key, sprite] of this.sprites) all[SPRITE_PREFIX + key] = { sprite };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   }
 }
 

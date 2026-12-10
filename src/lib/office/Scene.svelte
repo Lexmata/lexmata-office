@@ -2,7 +2,7 @@
   import { T, useTask, useThrelte } from '@threlte/core';
   import { HTML, OrbitControls, interactivity } from '@threlte/extras';
   import { onMount } from 'svelte';
-  import { Vector3 } from 'three';
+  import { Color, Vector3 } from 'three';
   import { NavGrid } from '../anim/nav';
   import { appearance } from '../state/appearance.svelte';
   import { trophiesFor } from '../state/tally';
@@ -39,6 +39,8 @@
     return () => clearInterval(timer);
   });
   const light = $derived(lightingAt(hour));
+  // Sprites ignore scene lights, so dim and cool them toward night by hand.
+  const tint = $derived(`#${new Color('#ffffff').lerp(new Color('#a9aedb'), light.lamps * 0.75).getHexString()}`);
 
   let connectedAt = performance.now();
   onMount(() => {
@@ -197,6 +199,7 @@
     {nav}
     {registry}
     {cursor}
+    {tint}
     {mini}
     ongone={(id) => {
       departed.add(id);

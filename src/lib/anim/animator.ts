@@ -5,7 +5,7 @@ import type { Point } from '../office/fixtures';
 import type { WorkerStatus } from '../state/types';
 import { initial, output, step, type Effect, type Goal, type MachineState, type Output } from './machine';
 import { NavGrid } from './nav';
-import { POSES, SEAT_HEIGHT, SEATED_POSES, poseJoint, walkBob, walkPose } from './poses';
+import { POSES, SEAT_HEIGHT, SEATED_POSES, poseJoint, walkBob, walkPose, type PoseName } from './poses';
 import { blink, breath, damp, dampAngle, noise1, spring, stepSpring, twoBoneIk, type Spring } from './procedural';
 
 /** Where things are, for one actor, in room space. Supplied fresh each frame by the scene. */
@@ -67,6 +67,8 @@ export class Animator {
   /** Position on the floor and facing, in room space. */
   pos: Point;
   yaw: number;
+  /** The pose drawn this frame, after walking and sitting overrides. */
+  pose: PoseName = 'standing';
   /** 0 standing, 1 seated (eases between). */
   sit = 0;
   /** Waypoints still to walk, ending at the current target. */
@@ -117,6 +119,11 @@ export class Animator {
 
   get effects(): Effect[] {
     return this.out.effects;
+  }
+
+  /** Walk-cycle phase in radians; one step per pi. */
+  get stepPhase(): number {
+    return this.#phase;
   }
 
   get walking(): boolean {
@@ -256,6 +263,7 @@ export class Animator {
     else if (this.sit < 1 && SEATED_POSES.has(poseName)) poseName = this.sit > 0.5 ? 'seated' : 'standing';
     if (poseName === 'cheer' && this.#lastPose !== 'cheer') this.#kick(0.25);
     this.#lastPose = poseName;
+    this.pose = poseName;
 
     this.#applyPose(dt, t, POSES[poseName], poseName, joints, places, body, look);
     this.#applySquash(dt, joints);
