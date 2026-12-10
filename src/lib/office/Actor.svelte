@@ -11,7 +11,12 @@
   import type { ExpressionName } from '../character/expressions';
   import { fnv1a } from '../character/prng';
   import type { JointName } from '../character/rig';
+  import { HTML } from '@threlte/extras';
+  import { focusWorker } from '../state/actions';
   import type { Worker } from '../state/types';
+  import { ui } from '../state/ui.svelte';
+  import { STATUS_LABEL, duration } from '../ui/format';
+  import { toon } from './toon';
   import type { ActorRegistry } from './actors';
   import Bubble from './effects/Bubble.svelte';
   import CodeBits from './effects/CodeBits.svelte';
@@ -74,6 +79,10 @@
   let expression = $state<ExpressionName>(animator.expression);
   let effects = $state<Effect[]>([]);
   let confetti = $state(0);
+  let ring = $state<Group>();
+
+  const hovered = $derived(ui.hovered === id);
+  const selected = $derived(ui.selected === id);
 
   // New DNA means new meshes: forget the cached spring bones and eyes.
   $effect(() => {
@@ -107,6 +116,7 @@
     feet.copy(body.position);
     registry.update(id, pod.key, head, feet);
     // The head joint is at the neck; the top of the head is ~0.55 above it at office scale.
+    if (ring) ring.position.set(body.position.x, 0.015, body.position.z);
     if (overhead) overhead.position.set(head.x, Math.max(head.y, body.position.y + 1.0) + 0.85, head.z);
 
     if (animator.gone && !reported) {
@@ -119,12 +129,47 @@
   $effect(() => () => registry.remove(id));
 </script>
 
-<T.Group bind:ref={body}>
+<T.Group
+  bind:ref={body}
+  onpointerenter={(e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (!removed) ui.hovered = id;
+  }}
+  onpointerleave={() => {
+    if (ui.hovered === id) ui.hovered = null;
+  }}
+  onclick={(e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (!removed) ui.selected = id;
+  }}
+  ondblclick={(e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (!removed) void focusWorker(worker).catch((err: unknown) => console.warn('[office] focus failed', err));
+  }}
+>
   <Character {dna} {expression} scale={OFFICE_SCALE} bind:joints />
 </T.Group>
 
+{#if hovered || selected}
+  <T.Group bind:ref={ring}>
+    <T.Mesh rotation.x={-Math.PI / 2} material={toon(selected ? '#f2994a' : '#ffffff')}>
+      <T.RingGeometry args={[0.42, 0.5, 40]} />
+    </T.Mesh>
+  </T.Group>
+{/if}
+
 <!-- Bubbles and clouds follow the head but don't turn with the body. -->
 <T.Group bind:ref={overhead}>
+  {#if hovered && !selected}
+    <HTML position={[0, 0.35, 0]} center pointerEvents="none">
+      <div class="tip">
+        <strong>{worker.repo?.name ?? worker.kind}</strong>
+        {#if worker.repo?.branch}<span class="branch">{worker.repo.branch}</span>{/if}
+        <div>{STATUS_LABEL[worker.status]} · {duration(Date.now() - worker.sinceMs)}</div>
+        {#if worker.title}<div class="title">{worker.title}</div>{/if}
+      </div>
+    </HTML>
+  {/if}
   {#if effects.includes('alert')}
     <Bubble kind="alert" />
   {:else if effects.includes('check')}
@@ -152,3 +197,28 @@
     <Steam position={[0.55, 0.93, 0.05]} />
   {/if}
 </T.Group>
+
+<style>
+  .tip {
+    min-width: 140px;
+    max-width: 240px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #fffaf2;
+    border: 2px solid #c9b49b;
+    box-shadow: 0 2px 0 #c9b49b;
+    font: 12px/1.35 system-ui, sans-serif;
+    color: #5b4a3c;
+  }
+  .branch {
+    margin-left: 6px;
+    font: 11px ui-monospace, monospace;
+    color: #8a7866;
+  }
+  .title {
+    color: #8a7866;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

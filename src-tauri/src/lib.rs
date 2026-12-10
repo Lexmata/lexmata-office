@@ -1,6 +1,8 @@
+mod commands;
 mod merger;
 mod poller;
 mod sources;
+mod tray;
 
 use tauri::State;
 
@@ -22,12 +24,21 @@ fn snapshot(state: State<'_, OfficeState>) -> Snapshot {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .manage(OfficeState::default())
         .setup(|app| {
+            tray::create(app.handle())?;
             poller::spawn(app.handle().clone());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![ping, snapshot])
+        .invoke_handler(tauri::generate_handler![
+            ping,
+            snapshot,
+            commands::read_worker,
+            commands::focus_worker,
+            commands::prompt_worker,
+            tray::set_attention,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Lexmata Office");
 }

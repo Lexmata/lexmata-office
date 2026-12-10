@@ -3,6 +3,8 @@
   import { NoToneMapping, PCFShadowMap } from 'three';
   import Gallery from './lib/gallery/Gallery.svelte';
   import Scene from './lib/office/Scene.svelte';
+  import Attention from './lib/ui/Attention.svelte';
+  import Panel from './lib/ui/Panel.svelte';
 
   let route = $state(location.hash);
 </script>
@@ -16,4 +18,6 @@
   <Canvas shadows={PCFShadowMap} toneMapping={NoToneMapping}>
     <Scene />
   </Canvas>
+  <Panel />
+  <Attention />
 {/if}
