@@ -1,0 +1,13 @@
+{
+  "pid": 2999,
+  "sessionId": "eeeeeeee-0000-4000-8000-000000000005",
+  "cwd": "/home/dev/Projects/old",
+  "startedAt": 1767261600000,
+  "version": "2.1.0",
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "name": "old-9z",
+  "updatedAt": 1767261700000,
+  "status": "busy",
+  "statusUpdatedAt": 1767261700000
+}

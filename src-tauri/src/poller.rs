@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tokio::task::JoinSet;
 
 use crate::merger::{Merger, Snapshot};
+use crate::sources::claude::ClaudeSource;
 use crate::sources::fake::FakeSource;
 use crate::sources::herdr::HerdrSource;
 use crate::sources::host::{self, Host};
@@ -45,7 +46,11 @@ fn sources() -> Vec<Arc<dyn Source>> {
         eprintln!("[office] OFFICE_FAKE=1: showing fake workers");
         vec![Arc::new(FakeSource)]
     } else {
-        vec![Arc::new(HerdrSource::new()), Arc::new(KiroSource::new())]
+        vec![
+            Arc::new(HerdrSource::new()),
+            Arc::new(KiroSource::new()),
+            Arc::new(ClaudeSource::new()),
+        ]
     }
 }
 

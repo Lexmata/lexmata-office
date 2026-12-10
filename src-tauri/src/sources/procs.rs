@@ -31,6 +31,46 @@ pub struct Proc {
 }
 
 impl Proc {
+    /// Whether this is an interactive Claude Code session, not one of its
+    /// helper processes (`claude daemon`, `claude bg-spare`, `claude mcp`, ...).
+    pub fn is_claude_session(&self) -> bool {
+        let Some(args) = &self.args else {
+            return self.name == "claude.exe";
+        };
+        let mut words = args.split_whitespace();
+        let first = words.next().unwrap_or_default();
+        let base = first.rsplit(['/', '\\']).next().unwrap_or(first);
+        let subcommand = if base == "claude" || base == "claude.exe" {
+            words.next()
+        } else if args.contains("@anthropic-ai/claude-code") || args.contains("claude-code/cli") {
+            // `node .../claude-code/cli.js [subcommand]`
+            words.find(|w| !w.starts_with('/') && !w.contains("cli.js"))
+        } else {
+            return false;
+        };
+        !matches!(
+            subcommand,
+            Some(
+                "daemon"
+                    | "bg-pty-host"
+                    | "bg-spare"
+                    | "mcp"
+                    | "config"
+                    | "update"
+                    | "doctor"
+                    | "install"
+            )
+        )
+    }
+
+    /// Whether a recorded pid plausibly still belongs to a Claude process.
+    pub fn looks_like_claude(&self) -> bool {
+        match &self.args {
+            Some(args) => args.contains("claude"),
+            None => matches!(self.name.as_str(), "claude.exe" | "node.exe" | "bun.exe"),
+        }
+    }
+
     /// Whether a recorded pid plausibly still belongs to a Kiro process.
     pub fn looks_like_kiro(&self) -> bool {
         match &self.args {
@@ -55,6 +95,10 @@ impl ProcTable {
 
     pub fn get(&self, pid: u32) -> Option<&Proc> {
         self.procs.get(&pid)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &Proc> {
+        self.procs.values()
     }
 }
 
@@ -142,10 +186,12 @@ mod tests {
         assert_eq!(procs[1].pid, 24616);
         assert_eq!(procs[1].name, "claude.exe");
         assert!(!procs[0].looks_like_kiro());
+        assert!(procs[1].is_claude_session());
+        assert!(!procs[0].looks_like_claude());
     }
 
     #[test]
-    fn parses_ps_lines() {
+    fn parses_ps_lines_and_spots_claude_sessions() {
         let procs = parse_ps(concat!(
             "13612\t/home/dev/Projects/penguin\tclaude --dangerously-skip-permissions -c\n",
             "136654\t/home/dev\tclaude bg-pty-host --bg-pty-host /tmp/x.sock 200 50\n",
@@ -155,11 +201,18 @@ mod tests {
             "garbage\n",
         ));
         assert_eq!(procs.len(), 5);
+        let sessions: Vec<u32> = procs
+            .iter()
+            .filter(|p| p.is_claude_session())
+            .map(|p| p.pid)
+            .collect();
+        assert_eq!(sessions, vec![13612, 4242]);
         assert_eq!(procs[0].cwd.as_deref(), Some("/home/dev/Projects/penguin"));
         assert_eq!(procs[3].cwd, None);
         assert_eq!(procs[2].name, "claude");
         assert!(procs[4].looks_like_kiro());
         assert!(!procs[0].looks_like_kiro());
+        assert!(!procs[4].looks_like_claude());
     }
 
     /// Prints the agent processes on every host. Run with
@@ -170,8 +223,9 @@ mod tests {
         for host in crate::sources::host::discover().await {
             match processes(&host).await {
                 Ok(table) => {
-                    let kiro = table.procs.values().filter(|p| p.looks_like_kiro()).count();
-                    println!("{host}: {kiro} kiro-like processes");
+                    let claude = table.iter().filter(|p| p.is_claude_session()).count();
+                    let kiro = table.iter().filter(|p| p.looks_like_kiro()).count();
+                    println!("{host}: {claude} claude sessions, {kiro} kiro-like processes");
                 }
                 Err(err) => println!("{host}: error {err:#}"),
             }

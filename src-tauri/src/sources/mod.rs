@@ -1,5 +1,6 @@
 //! Data sources that discover AI agents and report them as workers.
 
+pub mod claude;
 pub mod fake;
 pub mod herdr;
 pub mod host;
