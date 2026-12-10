@@ -182,6 +182,7 @@ mod tests {
             status,
             completions: 0,
             focused: false,
+            pid: None,
         }
     }
 

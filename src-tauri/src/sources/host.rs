@@ -1,13 +1,22 @@
 //! Hosts agents can run on: this machine, plus each WSL distro when on Windows.
 
+use std::collections::HashMap;
 use std::fmt;
+use std::path::PathBuf;
 use std::process::Stdio;
-use std::time::Duration;
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
 use tokio::process::Command;
 
 use super::RepoInfo;
+
+/// How long a repo lookup stays fresh; branches change, so not forever.
+const REPO_TTL: Duration = Duration::from_secs(15);
+
+/// Each host's home directory, as a path this process can open. Looked up once.
+static HOMES: LazyLock<Mutex<HashMap<Host, PathBuf>>> = LazyLock::new(Default::default);
 
 /// Windows' `CREATE_NO_WINDOW`: keeps child consoles from flashing up.
 #[cfg(windows)]
@@ -75,6 +84,46 @@ impl Host {
         Ok(String::from_utf8_lossy(&output.stdout).into_owned())
     }
 
+    /// `path`, absolute on this host, as a path this process can open. WSL
+    /// files are reached over `\\wsl.localhost\<distro>`.
+    pub fn local_path(&self, path: &str) -> PathBuf {
+        match self {
+            Self::Local => PathBuf::from(path),
+            Self::Wsl(distro) => PathBuf::from(format!(
+                r"\\wsl.localhost\{distro}{}",
+                path.replace('/', "\\")
+            )),
+        }
+    }
+
+    /// The user's home directory on this host, as a path this process can open.
+    pub async fn home(&self) -> anyhow::Result<PathBuf> {
+        if let Some(home) = HOMES.lock().unwrap().get(self) {
+            return Ok(home.clone());
+        }
+        let home = match self {
+            Self::Local => std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
+                .map(PathBuf::from)
+                .context("no home directory")?,
+            Self::Wsl(_) => {
+                let out = self
+                    .run(
+                        "sh",
+                        &["-c", "printf %s \"$HOME\""],
+                        Duration::from_secs(10),
+                    )
+                    .await?;
+                let dir = out.trim();
+                if !dir.starts_with('/') {
+                    bail!("odd $HOME on {self}: {dir:?}");
+                }
+                self.local_path(dir)
+            }
+        };
+        HOMES.lock().unwrap().insert(self.clone(), home.clone());
+        Ok(home)
+    }
+
     /// The git repository containing `cwd` on this host, if any.
     pub async fn repo_info(&self, cwd: &str) -> Option<RepoInfo> {
         let out = self
@@ -102,6 +151,31 @@ impl Host {
 impl fmt::Display for Host {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.id())
+    }
+}
+
+/// A directory on a host.
+type RepoKey = (Host, String);
+
+/// Remembers [`Host::repo_info`] lookups for a while.
+#[derive(Default)]
+pub struct RepoCache {
+    repos: Mutex<HashMap<RepoKey, (Instant, Option<RepoInfo>)>>,
+}
+
+impl RepoCache {
+    pub async fn get(&self, host: &Host, dir: &str) -> Option<RepoInfo> {
+        let key = (host.clone(), dir.to_owned());
+        if let Some((at, repo)) = self.repos.lock().unwrap().get(&key)
+            && at.elapsed() < REPO_TTL
+        {
+            return repo.clone();
+        }
+        let repo = host.repo_info(dir).await;
+        let mut repos = self.repos.lock().unwrap();
+        repos.retain(|_, (at, _)| at.elapsed() < REPO_TTL * 4);
+        repos.insert(key, (Instant::now(), repo.clone()));
+        repo
     }
 }
 
@@ -175,6 +249,16 @@ mod tests {
         assert_eq!(Host::Wsl("Ubuntu".into()).id(), "wsl:Ubuntu");
         let local = Host::Local.id();
         assert!(local == "windows" || local == "local");
+    }
+
+    #[test]
+    fn wsl_paths_go_through_the_unc_share() {
+        let host = Host::Wsl("Ubuntu".into());
+        assert_eq!(
+            host.local_path("/home/dev/.kiro"),
+            PathBuf::from(r"\\wsl.localhost\Ubuntu\home\dev\.kiro")
+        );
+        assert_eq!(Host::Local.local_path("/x/y"), PathBuf::from("/x/y"));
     }
 
     #[test]

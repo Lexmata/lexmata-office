@@ -93,6 +93,9 @@ pub struct Observation {
     pub status: WorkerStatus,
     pub completions: u64,
     pub focused: bool,
+    /// The agent's process id on its host, when the source knows it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pid: Option<u32>,
 }
 
 /// A worker as published to the frontend.
@@ -149,6 +152,7 @@ mod tests {
                 status: WorkerStatus::NeedsInput,
                 completions: 3,
                 focused: false,
+                pid: None,
             },
             since_ms: 42,
         };
@@ -157,5 +161,6 @@ mod tests {
         assert_eq!(json["sinceMs"], 42);
         assert_eq!(json["source"], "herdr");
         assert_eq!(json["kind"], "claude");
+        assert!(json.get("pid").is_none(), "unknown pids are omitted");
     }
 }
