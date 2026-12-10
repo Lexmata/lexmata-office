@@ -3,7 +3,7 @@ import manifestJson from './cast/manifest.json';
 import { FRAMES, type CastEntry, type FrameName } from './frames';
 import type { KindClass } from '../character/dna';
 
-type ManifestEntry = { kind: KindClass; name: string; frames: Partial<Record<FrameName, { w: number; h: number }>> };
+type ManifestEntry = { kind: KindClass; name: string; gender?: 'male' | 'female'; frames: Partial<Record<FrameName, { w: number; h: number }>> };
 const manifest = manifestJson as Record<string, ManifestEntry>;
 
 /** Every frame image, bundled by Vite. */

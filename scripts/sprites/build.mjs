@@ -152,7 +152,7 @@ async function build() {
         .toFile(join(outDir, member.id, `${FRAMES[i]}.webp`));
       frames[FRAMES[i]] = { w: ow, h: oh };
     }
-    manifest[member.id] = { kind: member.kind, name: member.name, frames };
+    manifest[member.id] = { kind: member.kind, name: member.name, gender: member.gender, frames };
     console.log(`${member.id}: ${Object.keys(frames).length} frames`);
   }
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
