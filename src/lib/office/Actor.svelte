@@ -42,10 +42,12 @@
     registry: ActorRegistry;
     /** The cursor on the floor, lifted to head height, or null. */
     cursor: Vector3 | null;
+    /** In the mini office there is no cooler or door: everyone stays at their desk. */
+    mini?: boolean;
     ongone: (id: string) => void;
   };
 
-  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, ongone }: Props = $props();
+  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, mini = false, ongone }: Props = $props();
 
   const dna = $derived(appearance.dna(seed, worker.kind));
   $effect(() => {
@@ -71,7 +73,10 @@
     };
   }
 
-  const places = $derived(placesFor(pod, desk, roomSize));
+  const places = $derived.by(() => {
+    const p = placesFor(pod, desk, roomSize);
+    return mini ? { ...p, cooler: p.stand, coolerYaw: p.seatYaw, doorIn: p.stand, doorOut: p.stand } : p;
+  });
   const deskAt = $derived(deskTransform(pod, desk));
 
   const animator = untrack(() => new Animator(worker.status, fnv1a(id) % 1000, places, seated, performance.now() / 1000));
