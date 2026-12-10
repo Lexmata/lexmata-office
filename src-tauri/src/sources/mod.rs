@@ -3,6 +3,9 @@
 pub mod fake;
 pub mod herdr;
 pub mod host;
+pub mod kiro;
+pub mod procs;
+pub mod tail;
 
 use std::future::Future;
 use std::pin::Pin;

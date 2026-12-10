@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_22222222-bbbb-4bbb-8bbb-000000000002",
+  "title": "Rotate the tunnel keys",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "/home/dev/Projects/vpn"
+  ],
+  "rootPaths": [
+    "/home/dev/Projects/vpn"
+  ],
+  "createdAt": "2026-01-01T10:00:00.000Z",
+  "lastModifiedAt": "2026-01-01T10:05:00.000Z",
+  "modelId": "auto",
+  "autopilot": false,
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "executionTarget": {
+        "kind": "local"
+      }
+    }
+  }
+}

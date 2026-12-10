@@ -11,6 +11,7 @@ use crate::merger::{Merger, Snapshot};
 use crate::sources::fake::FakeSource;
 use crate::sources::herdr::HerdrSource;
 use crate::sources::host::{self, Host};
+use crate::sources::kiro::KiroSource;
 use crate::sources::{Observation, Source};
 
 pub const DELTA_EVENT: &str = "office://delta";
@@ -44,7 +45,7 @@ fn sources() -> Vec<Arc<dyn Source>> {
         eprintln!("[office] OFFICE_FAKE=1: showing fake workers");
         vec![Arc::new(FakeSource)]
     } else {
-        vec![Arc::new(HerdrSource::new())]
+        vec![Arc::new(HerdrSource::new()), Arc::new(KiroSource::new())]
     }
 }
 
