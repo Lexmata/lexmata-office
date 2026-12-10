@@ -68,6 +68,7 @@ struct Payload {
     #[serde(rename = "type")]
     kind: String,
     stop_reason: Option<String>,
+    category: Option<String>,
 }
 
 /// Where a session's turn stands, according to its event log.
@@ -123,7 +124,12 @@ impl Progress {
                 _ => Phase::Stopped,
             },
             // Written right after `turn_end`, or when a turn is interrupted.
-            "session_event" if self.phase == Phase::Working => Phase::Stopped,
+            "session_event"
+                if self.phase == Phase::Working
+                    && payload.category.as_deref() == Some("session_pause") =>
+            {
+                Phase::Stopped
+            }
             _ => return,
         };
     }
@@ -449,6 +455,8 @@ mod tests {
         assert_eq!(done.phase, Phase::Ended, "pause after turn_end keeps Ended");
         assert_eq!(done.completions, 1);
         assert_eq!(progress(&[user, pause]).phase, Phase::Stopped);
+        let other = r#"{"id":"9","timestamp":"t","payload":{"type":"session_event","category":"session_resume"}}"#;
+        assert_eq!(progress(&[user, other]).phase, Phase::Working);
         assert_eq!(progress(&[user, error]).phase, Phase::Failed);
         assert_eq!(progress(&["not json", meta]).phase, Phase::Unknown);
         assert_eq!(progress(&[user, end, user, end]).completions, 2);
