@@ -1,14 +1,17 @@
 <script lang="ts">
   import { T } from '@threlte/core';
+  import type { Snippet } from 'svelte';
   import { palette } from './palette';
   import { toon } from './toon';
 
   type Props = {
     position?: [number, number, number];
     rotation?: number;
+    /** Whoever sits here, rendered in desk space (chair at +z, monitor at -z). */
+    children?: Snippet;
   };
 
-  let { position = [0, 0, 0], rotation = 0 }: Props = $props();
+  let { position = [0, 0, 0], rotation = 0, children }: Props = $props();
 
   const legs: [number, number][] = [
     [-0.7, -0.35],
@@ -68,4 +71,6 @@
       <T.CylinderGeometry args={[0.28, 0.28, 0.04, 5]} />
     </T.Mesh>
   </T.Group>
+
+  {@render children?.()}
 </T.Group>
