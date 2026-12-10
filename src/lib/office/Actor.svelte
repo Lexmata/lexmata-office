@@ -206,6 +206,7 @@
         <strong>{worker.repo?.name ?? worker.kind}</strong>
         {#if worker.repo?.branch}<span class="branch">{worker.repo.branch}</span>{/if}
         <div>{STATUS_LABEL[worker.status]} · {duration(Date.now() - worker.sinceMs)}</div>
+        {#if worker.office}<div class="office">📡 on {worker.office}</div>{/if}
         {#if worker.title}<div class="title">{worker.title}</div>{/if}
       </div>
     </HTML>

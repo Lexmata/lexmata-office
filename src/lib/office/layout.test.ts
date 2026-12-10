@@ -86,3 +86,15 @@ describe('grid and room', () => {
     expect(roomSizeFor(9)).toBeGreaterThan(MIN_ROOM);
   });
 });
+
+describe('workers from other offices', () => {
+  it('get their own pods, after this machine, with their own looks', () => {
+    const here = worker({ root: '/src/app' });
+    const there = worker({ root: '/src/app', office: 'studio', id: 'lan:studio:herdr:windows:w1:p1' });
+    const pods = layoutPods([there, here]);
+    expect(pods).toHaveLength(2);
+    expect(pods[0]!.office).toBeUndefined();
+    expect(pods[1]!.office).toBe('studio');
+    expect(pods[0]!.seats[0]!.seed).not.toBe(pods[1]!.seats[0]!.seed);
+  });
+});

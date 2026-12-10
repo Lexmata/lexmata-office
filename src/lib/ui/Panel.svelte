@@ -1,18 +1,19 @@
 <script lang="ts">
-  import { canControl, focusWorker, promptWorker, readWorker } from '../state/actions';
+  import { canControl, canPeek, focusWorker, promptWorker, readWorker } from '../state/actions';
   import { ui } from '../state/ui.svelte';
   import { workerStore } from '../state/workers.svelte';
   import { STATUS_COLOR } from '../office/status';
   import { settings } from '../state/settings.svelte';
   import CastPicker from './CastPicker.svelte';
   import Customiser from './Customiser.svelte';
-  import { STATUS_LABEL, duration, hostLabel } from './format';
+  import { STATUS_LABEL, duration, whereLabel } from './format';
 
   const PEEK_LINES = 40;
   const PEEK_EVERY_MS = 2000;
 
   const worker = $derived(ui.selected ? workerStore.workers.get(ui.selected) : undefined);
   const controllable = $derived(worker ? canControl(worker) : false);
+  const peekable = $derived(worker ? canPeek(worker) : false);
   const seed = $derived(ui.selected ? ui.seeds.get(ui.selected) : undefined);
   let customising = $state(false);
 
@@ -26,7 +27,7 @@
   // Re-read the worker's terminal every couple of seconds while the panel is open.
   $effect(() => {
     const w = worker;
-    if (!w || !controllable) {
+    if (!w || !peekable) {
       screen = '';
       return;
     }
@@ -104,7 +105,7 @@
     <header>
       <div>
         <h2>{worker.repo?.name ?? worker.cwd ?? 'Worker'}</h2>
-        <p class="kind">{worker.kind} · {hostLabel(worker.host)}</p>
+        <p class="kind"><span class="agent">{worker.kind}</span> · {whereLabel(worker)}</p>
       </div>
       <button class="close" aria-label="Close" onclick={() => (ui.selected = null)}>×</button>
     </header>
@@ -123,7 +124,7 @@
       <dt>Finished</dt><dd>{worker.completions} {worker.completions === 1 ? 'task' : 'tasks'}</dd>
     </dl>
 
-    {#if controllable}
+    {#if peekable}
       <section class="peek">
         <h3>Their screen</h3>
         {#if peekError}
@@ -132,6 +133,9 @@
           <pre>{screen || 'Reading…'}</pre>
         {/if}
       </section>
+    {/if}
+
+    {#if controllable}
 
       <section class="tap" class:urgent={worker.status === 'needsInput'}>
         <h3>Tap on the shoulder</h3>
@@ -152,7 +156,13 @@
         {#if notice}<p class:error={notice.error} class="notice">{notice.text}</p>{/if}
       </section>
     {:else}
-      <p class="hint" data-source={worker.source}>This worker comes from {worker.source === 'kiro' ? 'Kiro' : 'a Claude transcript'}, so the office can watch it but not control it.</p>
+      <p class="hint" data-source={worker.source}>
+        {#if worker.office}
+          This worker is in the office on {worker.office}, so you can watch it from here but not drive it.
+        {:else}
+          This worker comes from {worker.source === 'kiro' ? 'Kiro' : 'a Claude transcript'}, so the office can watch it but not control it.
+        {/if}
+      </p>
     {/if}
 
     {#if seed}
@@ -210,6 +220,8 @@
   .kind {
     margin: 2px 0 0;
     color: #8a7866;
+  }
+  .agent {
     text-transform: capitalize;
   }
   .close {

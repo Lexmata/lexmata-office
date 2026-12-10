@@ -25,6 +25,8 @@ export type Worker = {
   focused: boolean;
   /** The agent's process id on its host; absent when unknown (always for herdr). */
   pid?: number;
+  /** The office on the local network this worker is in; absent for this machine's own. */
+  office?: string;
   /** Unix ms when `status` last changed. */
   sinceMs: number;
 };

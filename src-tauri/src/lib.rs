@@ -1,5 +1,6 @@
 mod commands;
 mod dna_store;
+mod lan;
 mod merger;
 mod poller;
 mod sources;
@@ -30,6 +31,7 @@ pub fn run() {
         .setup(|app| {
             let dna_path = app.path().app_data_dir()?.join("dna.json");
             app.manage(dna_store::DnaStore::open(dna_path));
+            lan::spawn(app.handle())?;
             tray::create(app.handle())?;
             poller::spawn(app.handle().clone());
             Ok(())
@@ -44,6 +46,8 @@ pub fn run() {
             tray::toggle_mini,
             dna_store::load_dna,
             dna_store::save_dna,
+            lan::lan_status,
+            lan::set_lan_sharing,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Lexmata Office");

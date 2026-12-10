@@ -28,6 +28,8 @@ export type Pod = {
   key: string;
   name: string;
   host: string;
+  /** The office on the network the pod's workers are in; absent for this machine's own. */
+  office?: string;
   position: Vec3;
   seats: Seat[];
 };
@@ -38,13 +40,16 @@ function basename(path: string): string {
 
 /** Where a worker belongs: its repo (all worktrees together), else its directory. */
 function home(worker: Worker): { key: string; name: string; place: string } {
+  // Workers in other offices get their own pods (and looks), even in the same repo.
+  const at = worker.office ? `${worker.office}/${worker.host}` : worker.host;
+  const prefix = worker.office ? `${worker.office}:` : '';
   if (worker.repo) {
-    return { key: `${worker.host}|${worker.repo.root}`, name: worker.repo.name, place: worker.repo.root };
+    return { key: `${at}|${worker.repo.root}`, name: worker.repo.name, place: prefix + worker.repo.root };
   }
   if (worker.cwd) {
-    return { key: `${worker.host}|${worker.cwd}`, name: basename(worker.cwd), place: worker.cwd };
+    return { key: `${at}|${worker.cwd}`, name: basename(worker.cwd), place: prefix + worker.cwd };
   }
-  return { key: `${worker.host}|?`, name: 'Elsewhere', place: `${worker.host}:elsewhere` };
+  return { key: `${at}|?`, name: 'Elsewhere', place: `${prefix}${worker.host}:elsewhere` };
 }
 
 /**
@@ -52,19 +57,21 @@ function home(worker: Worker): { key: string; name: string; place: string } {
  * the pods out on a centred grid. Pure, so the scene and tests share it.
  */
 export function layoutPods(workers: Iterable<Worker>): Pod[] {
-  const groups = new Map<string, { name: string; host: string; place: string; workers: Worker[] }>();
+  const groups = new Map<string, { name: string; host: string; office?: string; place: string; workers: Worker[] }>();
   for (const worker of workers) {
     const { key, name, place } = home(worker);
     let group = groups.get(key);
     if (!group) {
-      group = { name, host: worker.host, place, workers: [] };
+      group = { name, host: worker.host, office: worker.office, place, workers: [] };
       groups.set(key, group);
     }
     group.workers.push(worker);
   }
 
+  // This machine's pods first, then each other office's, by name.
   const ordered = [...groups.entries()].sort(
-    ([ka, a], [kb, b]) => a.name.localeCompare(b.name) || ka.localeCompare(kb),
+    ([ka, a], [kb, b]) =>
+      (a.office ?? '').localeCompare(b.office ?? '') || a.name.localeCompare(b.name) || ka.localeCompare(kb),
   );
 
   const pods: Omit<Pod, 'position'>[] = [];
@@ -82,6 +89,7 @@ export function layoutPods(workers: Iterable<Worker>): Pod[] {
         key: part === 0 ? key : `${key}#${part}`,
         name: part === 0 ? group.name : `${group.name} (${part + 1})`,
         host: group.host,
+        ...(group.office ? { office: group.office } : {}),
         seats: seats.slice(start, start + POD_SIZE),
       });
     }

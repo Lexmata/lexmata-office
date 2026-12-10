@@ -6,12 +6,13 @@ import type { Worker, WorkerStatus } from './types';
  */
 const STEP_SECS = 6;
 const CYCLE: WorkerStatus[] = ['working', 'working', 'idle', 'done', 'needsInput', 'working', 'error', 'idle'];
-const CAST: [repo: string, kind: string, title: string][] = [
+const CAST: [repo: string, kind: string, title: string, office?: string][] = [
   ['lexmata-office', 'claude', 'Animating the office'],
   ['lexmata-office', 'kiro', 'Spec review'],
   ['lexmata-office', 'claude', 'Herdr source'],
   ['penguin', 'claude', 'Backup scheduler'],
   ['penguin', 'codex', 'Flaky test hunt'],
+  ['corevpn', 'opencode', 'Route table cleanup', 'studio'],
   ['corevpn', 'kiro', 'Tunnel handshake'],
   ['corevpn', 'claude', 'Release notes'],
 ];
@@ -23,10 +24,12 @@ export function demoWorkers(nowMs: number): Worker[] {
   const secs = Math.floor(nowMs / 1000);
   const visitorIn = secs % 60 < VISITOR_PRESENT_SECS;
   const cast = visitorIn ? CAST : CAST.slice(0, -1);
-  return cast.map(([repo, kind, title], i) => {
+  return cast.map(([repo, kind, title, office], i) => {
     const step = Math.floor(secs / STEP_SECS) + i * 3;
     return {
-      id: `fake:local:${i}`,
+      // A worker in another office on the network, as the LAN sync would show it.
+      ...(office ? { office } : {}),
+      id: office ? `lan:${office}:fake:local:${i}` : `fake:local:${i}`,
       host: 'local',
       kind,
       source: 'fake',

@@ -260,6 +260,7 @@ impl ClaudeSession {
             completions: self.completions,
             focused: false,
             pid: self.pid,
+            office: None,
         }
     }
 }

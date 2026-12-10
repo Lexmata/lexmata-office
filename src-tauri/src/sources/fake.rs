@@ -63,6 +63,7 @@ pub fn fake_observations(secs: u64) -> Vec<Observation> {
                 completions: step / CYCLE.len() as u64,
                 focused: i == 0,
                 pid: None,
+                office: None,
             }
         })
         .collect()

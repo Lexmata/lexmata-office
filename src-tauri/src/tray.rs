@@ -1,6 +1,8 @@
 //! The tray icon: shows how many workers need input, and brings the office back.
 
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use std::sync::Arc;
+
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, Wry};
 
@@ -12,6 +14,14 @@ const APP_NAME: &str = "Lexmata Office";
 /// Menu items whose text changes at runtime.
 struct TrayItems {
     attention: MenuItem<Wry>,
+    share: CheckMenuItem<Wry>,
+}
+
+/// Keeps the tray's sharing checkbox in step when sharing changes elsewhere.
+pub fn show_sharing(app: &AppHandle, on: bool) {
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let _ = items.share.set_checked(on);
+    }
 }
 
 /// Brings the main window to the front, restoring it if minimised or hidden.
@@ -27,9 +37,18 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let attention = MenuItem::with_id(app, "attention", attention_text(0), false, None::<&str>)?;
     let show = MenuItem::with_id(app, "show", "Show office", true, None::<&str>)?;
     let mini = MenuItem::with_id(app, "mini", "Mini mode", true, None::<&str>)?;
+    let sharing = app.state::<Arc<crate::lan::Lan>>().sharing();
+    let share = CheckMenuItem::with_id(
+        app,
+        "share",
+        "Share agents on the network",
+        true,
+        sharing,
+        None::<&str>,
+    )?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&attention, &separator, &show, &mini, &quit])?;
+    let menu = Menu::with_items(app, &[&attention, &separator, &show, &mini, &share, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip(APP_NAME)
@@ -41,6 +60,10 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
                 if let Err(err) = toggle_mini_window(app) {
                     eprintln!("[office] mini mode failed: {err}");
                 }
+            }
+            "share" => {
+                let lan = app.state::<Arc<crate::lan::Lan>>();
+                lan.set_sharing(!lan.sharing());
             }
             "quit" => app.exit(0),
             _ => {}
@@ -59,7 +82,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         builder = builder.icon(icon.clone());
     }
     builder.build(app)?;
-    app.manage(TrayItems { attention });
+    app.manage(TrayItems { attention, share });
     Ok(())
 }
 

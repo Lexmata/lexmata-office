@@ -77,11 +77,35 @@ fn herdr_error(out: &str) -> Option<String> {
     )
 }
 
-/// The last `lines` lines of the worker's terminal, as plain text.
+/// Workers in other offices can be watched, never driven.
+fn refuse_remote(id: &str) -> Result<(), String> {
+    match crate::lan::parse_remote(id) {
+        Some((office, _)) => Err(format!(
+            "this worker is in the office on {office}: it can be watched but not driven from here"
+        )),
+        None => Ok(()),
+    }
+}
+
+/// The last `lines` lines of the worker's terminal, as plain text. Workers in
+/// other offices are read through their office.
 #[tauri::command]
-pub async fn read_worker(id: String, lines: Option<u32>) -> Result<String, String> {
-    let target = parse_target(&id)?;
-    let lines = lines.unwrap_or(40).clamp(1, MAX_LINES).to_string();
+pub async fn read_worker(
+    lan: tauri::State<'_, std::sync::Arc<crate::lan::Lan>>,
+    id: String,
+    lines: Option<u32>,
+) -> Result<String, String> {
+    let lines = lines.unwrap_or(40).clamp(1, MAX_LINES);
+    match crate::lan::parse_remote(&id) {
+        Some((office, worker)) => lan.peek(office, worker, lines).await,
+        None => read_local(&id, lines).await,
+    }
+}
+
+/// Reads one of this machine's own workers.
+pub async fn read_local(id: &str, lines: u32) -> Result<String, String> {
+    let target = parse_target(id)?;
+    let lines = lines.clamp(1, MAX_LINES).to_string();
     herdr(
         &target.host,
         &[
@@ -100,6 +124,7 @@ pub async fn read_worker(id: String, lines: Option<u32>) -> Result<String, Strin
 /// Brings the worker's pane to the front in herdr.
 #[tauri::command]
 pub async fn focus_worker(id: String) -> Result<(), String> {
+    refuse_remote(&id)?;
     let target = parse_target(&id)?;
     herdr(&target.host, &["agent", "focus", &target.pane])
         .await
@@ -109,6 +134,7 @@ pub async fn focus_worker(id: String) -> Result<(), String> {
 /// Submits `text` to the worker as a prompt ("tap on the shoulder").
 #[tauri::command]
 pub async fn prompt_worker(id: String, text: String) -> Result<(), String> {
+    refuse_remote(&id)?;
     let target = parse_target(&id)?;
     let text = text.trim();
     if text.is_empty() {
