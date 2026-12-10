@@ -1,6 +1,6 @@
 import { Group, Object3D, Quaternion, Vector3 } from 'three';
-import type { ExpressionName } from '../character/expressions';
-import { JOINT_NAMES, SPRING_PREFIX, restRotation, type JointName, type Pose, type Vec3 } from '../character/rig';
+import type { ExpressionName } from './expressions';
+import { JOINT_NAMES, SPRING_PREFIX, restRotation, type JointName, type Pose, type Vec3 } from './rig';
 import type { Point } from '../office/fixtures';
 import type { WorkerStatus } from '../state/types';
 import { initial, output, step, type Effect, type Goal, type MachineState, type Output } from './machine';

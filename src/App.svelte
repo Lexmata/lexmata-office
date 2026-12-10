@@ -1,7 +1,6 @@
 <script lang="ts">
   import { Canvas } from '@threlte/core';
   import { NoToneMapping, PCFShadowMap } from 'three';
-  import Gallery from './lib/gallery/Gallery.svelte';
   import CastGallery from './lib/sprites/CastGallery.svelte';
   import Scene from './lib/office/Scene.svelte';
   import Attention from './lib/ui/Attention.svelte';
@@ -14,9 +13,7 @@
 
 <svelte:window onhashchange={() => (route = location.hash)} />
 
-{#if route === '#/gallery'}
-  <Gallery />
-{:else if route === '#/cast'}
+{#if route === '#/cast'}
   <CastGallery />
 {:else if route === '#/mini'}
   <Mini />

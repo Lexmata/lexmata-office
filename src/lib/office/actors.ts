@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { fnv1a } from '../character/prng';
+import { fnv1a } from '../anim/prng';
 
 /**
  * Where every actor currently is, shared between actors (for glancing at

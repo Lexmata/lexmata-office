@@ -1,6 +1,6 @@
 import { Group } from 'three';
 import { describe, expect, it } from 'vitest';
-import { JOINT_NAMES, type JointName } from '../character/rig';
+import { JOINT_NAMES, type JointName } from './rig';
 import type { WorkerStatus } from '../state/types';
 import { Animator, type Places } from './animator';
 import { NavGrid } from './nav';

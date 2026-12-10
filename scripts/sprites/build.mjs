@@ -30,30 +30,56 @@ const ROWS = 3;
 const MAX_HEIGHT = 360;
 const PAD = 4;
 
-/** How "green screen" a pixel is: 0 not at all, 1 fully. */
-function greenness(r, g, b) {
-  const other = Math.max(r, b);
-  if (g < 90) return 0;
-  const lead = g - other;
-  if (lead <= 25) return 0;
-  if (lead >= 90) return 1;
-  return (lead - 25) / 65;
+/** The sheet's background colour: the median of a band of pixels around the border. */
+function sampleBackground(data, width, height) {
+  const rs = [], gs = [], bs = [];
+  const band = 6;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (x >= band && x < width - band && y >= band && y < height - band) continue;
+      const o = (y * width + x) * 4;
+      rs.push(data[o]); gs.push(data[o + 1]); bs.push(data[o + 2]);
+    }
+  }
+  const median = (v) => v.sort((a, b) => a - b)[v.length >> 1];
+  return [median(rs), median(gs), median(bs)];
+}
+
+/**
+ * How much a pixel is background, 0 to 1. Compares hue-like chromaticity, not
+ * brightness, so the soft ground shadows (darker background) go too, while
+ * near-black lineart and hair, whose chromaticity is noisy, stay.
+ */
+function backgroundness(r, g, b, bg) {
+  const sum = r + g + b;
+  const bgSum = bg[0] + bg[1] + bg[2];
+  if (sum < 90) return 0;
+  const ratio = sum / bgSum;
+  if (ratio < 0.5 || ratio > 1.25) return 0;
+  const dr = r / sum - bg[0] / bgSum;
+  const dg = g / sum - bg[1] / bgSum;
+  const db = b / sum - bg[2] / bgSum;
+  const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+  if (dist <= 0.03) return 1;
+  if (dist >= 0.075) return 0;
+  return 1 - (dist - 0.03) / 0.045;
 }
 
 async function keySheet(file) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height } = info;
+  const bg = sampleBackground(data, width, height);
   for (let i = 0; i < width * height; i++) {
     const o = i * 4;
     const r = data[o], g = data[o + 1], b = data[o + 2];
-    const k = greenness(r, g, b);
+    const k = backgroundness(r, g, b, bg);
     if (k > 0) {
       data[o + 3] = Math.round(255 * (1 - k));
-      // Despill: pull the green fringe back to the other channels.
+      // Despill: pull the green fringe back toward the other channels.
       data[o + 1] = Math.min(g, Math.max(r, b));
     }
   }
-  return { data, width, height };
+  return { data, width, height, bg };
 }
 
 /** Connected components of opaque pixels (4-neighbour), as bounding boxes with sizes. */
@@ -132,13 +158,27 @@ async function build() {
       continue;
     }
     const sheet = await keySheet(file);
-    const boxes = cellBoxes(sheet);
+    let boxes;
+    try {
+      boxes = cellBoxes(sheet);
+    } catch (err) {
+      // The model sometimes ignores the 4x3 layout; regenerate that sheet.
+      console.warn(`skip ${member.id}: ${err.message}`);
+      continue;
+    }
     const keyed = sharp(sheet.data, { raw: { width: sheet.width, height: sheet.height, channels: 4 } });
     const keyedPng = await keyed.png().toBuffer();
     // One scale per character, so every pose keeps the same proportions.
     const tallest = Math.max(...boxes.map((b) => b.bottom - b.top + 1));
     const scale = Math.min(1, MAX_HEIGHT / tallest);
     const frames = {};
+    // The top row sits reliably. Elsewhere the model sometimes draws a seated pose
+    // standing, so a frame counts as seated only when clearly shorter than standing.
+    const heightOf = (name) => {
+      const box = boxes[FRAMES.indexOf(name)];
+      return box.bottom - box.top + 1;
+    };
+    const standing = { front: heightOf('standing'), back: heightOf('backStanding') };
     await mkdir(join(outDir, member.id), { recursive: true });
     for (const [i, box] of boxes.entries()) {
       const w = box.right - box.left + 1;
@@ -150,7 +190,8 @@ async function build() {
         .resize(ow, oh, { kernel: 'lanczos3' })
         .webp({ quality: 90, alphaQuality: 100 })
         .toFile(join(outDir, member.id, `${FRAMES[i]}.webp`));
-      frames[FRAMES[i]] = { w: ow, h: oh };
+      const ref = FRAMES[i].startsWith('back') ? standing.back : standing.front;
+      frames[FRAMES[i]] = { w: ow, h: oh, seated: i < COLS || h < ref * 0.9 };
     }
     manifest[member.id] = { kind: member.kind, name: member.name, gender: member.gender, frames };
     console.log(`${member.id}: ${Object.keys(frames).length} frames`);

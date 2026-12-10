@@ -1,4 +1,4 @@
-import type { ExpressionName } from '../character/expressions';
+import type { ExpressionName } from '../anim/expressions';
 import type { WorkerStatus } from '../state/types';
 
 /** Face for each status, per the spec's animation table. */

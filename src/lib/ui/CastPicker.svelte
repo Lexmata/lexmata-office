@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { kindClass } from '../character/dna';
+  import { kindClass } from '../sprites/kinds';
   import { appearance } from '../state/appearance.svelte';
   import { CAST } from '../sprites/cast';
   import { castFor } from '../sprites/frames';

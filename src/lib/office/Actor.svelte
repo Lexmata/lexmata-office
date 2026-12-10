@@ -5,15 +5,12 @@
   import { Animator, type Places } from '../anim/animator';
   import type { Effect } from '../anim/machine';
   import type { NavGrid } from '../anim/nav';
-  import { OFFICE_SCALE, SEAT_Z } from '../anim/poses';
-  import Character from '../character/Character.svelte';
-  import type { ExpressionName } from '../character/expressions';
-  import { fnv1a } from '../character/prng';
-  import type { JointName } from '../character/rig';
+  import { SEAT_Z } from '../anim/poses';
+  import { fnv1a } from '../anim/prng';
+  import type { JointName } from '../anim/rig';
   import { HTML } from '@threlte/extras';
   import { focusWorker } from '../state/actions';
   import { appearance } from '../state/appearance.svelte';
-  import { settings } from '../state/settings.svelte';
   import { CAST, castById } from '../sprites/cast';
   import { castFor, frameFor, spriteView, type FrameName } from '../sprites/frames';
   import SpriteCharacter from '../sprites/SpriteCharacter.svelte';
@@ -46,7 +43,7 @@
     registry: ActorRegistry;
     /** The cursor on the floor, lifted to head height, or null. */
     cursor: Vector3 | null;
-    /** Day/night tint for sprites, which ignore scene lights. */
+    /** Day/night tint: sprites ignore scene lights. */
     tint?: string;
     /** In the mini office there is no cooler or door: everyone stays at their desk. */
     mini?: boolean;
@@ -55,11 +52,9 @@
 
   let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, tint = '#ffffff', mini = false, ongone }: Props = $props();
 
-  const dna = $derived(appearance.dna(seed, worker.kind));
+  // Their chosen chibi, else the one their seed and kind pick.
   const sprite = $derived(
-    settings.style === 'sprites'
-      ? (castById(appearance.sprite(seed, worker.kind) ?? '') ?? castById(castFor(CAST, seed, worker.kind)?.id ?? ''))
-      : undefined,
+    castById(appearance.sprite(seed, worker.kind) ?? '') ?? castById(castFor(CAST, seed, worker.kind)?.id ?? ''),
   );
   let frame = $state<FrameName>('standing');
   let flip = $state(false);
@@ -97,7 +92,6 @@
   let body = $state<Group>();
   let overhead = $state<Group>();
   let joints = $state<Partial<Record<JointName, Group>>>();
-  let expression = $state<ExpressionName>(animator.expression);
   let effects = $state<Effect[]>([]);
   let confetti = $state(0);
   let ring = $state<Group>();
@@ -105,9 +99,8 @@
   const hovered = $derived(ui.hovered === id);
   const selected = $derived(ui.selected === id);
 
-  // New DNA means new meshes: forget the cached spring bones and eyes.
+  // A new character means new meshes: forget the cached bones.
   $effect(() => {
-    void dna;
     void sprite;
     animator.rescan();
   });
@@ -127,7 +120,6 @@
       camera: camera.current.position,
     });
 
-    if (animator.expression !== expression) expression = animator.expression;
 
     if (sprite) {
       const cam = camera.current.position;
@@ -185,8 +177,6 @@
     {#key sprite.id}
       <SpriteCharacter cast={sprite} {frame} {flip} {tint} bind:joints />
     {/key}
-  {:else}
-    <Character {dna} {expression} scale={OFFICE_SCALE} bind:joints />
   {/if}
 </T.Group>
 
