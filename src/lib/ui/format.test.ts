@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duration, hostLabel } from './format';
+import { duration, hostLabel, whereLabel } from './format';
 
 describe('duration', () => {
   it('formats elapsed times compactly', () => {
@@ -17,5 +17,13 @@ describe('hostLabel', () => {
   it('names hosts for people', () => {
     expect(hostLabel('windows')).toBe('Windows');
     expect(hostLabel('wsl:Ubuntu')).toBe('Ubuntu (WSL)');
+  });
+});
+
+describe('whereLabel', () => {
+  it('names the office for remote workers', () => {
+    expect(whereLabel({ host: 'wsl:Ubuntu' })).toBe('Ubuntu (WSL)');
+    expect(whereLabel({ host: 'windows', office: 'studio' })).toBe('Windows on studio');
+    expect(whereLabel({ host: 'local', office: 'studio' })).toBe('studio');
   });
 });

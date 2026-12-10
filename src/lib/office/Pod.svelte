@@ -45,6 +45,7 @@
   <HTML position={[0, 2.4, 0]} center pointerEvents="none">
     <div class="sign">
       {pod.name}
+      {#if pod.office}<small class="office" title="In the office on {pod.office}">📡 {pod.office}</small>{/if}
       {#if pod.host !== 'windows' && pod.host !== 'local'}<small>{pod.host.replace(/^wsl:/, '')}</small>{/if}
     </div>
   </HTML>
@@ -65,5 +66,11 @@
     margin-left: 6px;
     font-weight: 500;
     color: #8a7866;
+  }
+  small.office {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #e3f1fb;
+    color: #2f6f9f;
   }
 </style>

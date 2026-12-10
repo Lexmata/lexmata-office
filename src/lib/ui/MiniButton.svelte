@@ -2,6 +2,7 @@
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { settings } from '../state/settings.svelte';
   import { CAST } from '../sprites/cast';
+  import NetworkBadge from './NetworkBadge.svelte';
 
   /** Opens the always-on-top mini office (or, in the browser, the mini route). */
   function open() {
@@ -20,6 +21,7 @@
       {settings.style === 'sprites' ? '✦ Chibi sprites' : '◆ 3D figures'}
     </button>
   {/if}
+  <NetworkBadge />
 </div>
 
 <style>

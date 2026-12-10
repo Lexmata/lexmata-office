@@ -7,6 +7,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager};
 use tokio::task::JoinSet;
 
+use crate::lan::Lan;
 use crate::merger::{Merger, Snapshot};
 use crate::sources::claude::ClaudeSource;
 use crate::sources::fake::FakeSource;
@@ -118,11 +119,12 @@ async fn run(app: AppHandle) {
             }
         }
 
-        let observations: Vec<Observation> = last_ok
+        let mut observations: Vec<Observation> = last_ok
             .values()
             .filter(|(at, _)| at.elapsed() < STALE_AFTER)
             .flat_map(|(_, obs)| obs.iter().cloned())
             .collect();
+        observations.extend(app.state::<Arc<Lan>>().remote_observations());
 
         let state = app.state::<OfficeState>();
         let delta = state.merger.lock().unwrap().update(observations, now_ms());

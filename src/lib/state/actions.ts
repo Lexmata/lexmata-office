@@ -2,7 +2,12 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import type { Worker } from './types';
 
 /** Whether the office can act on this worker (only herdr panes can be read, focused or prompted). */
-export const canControl = (worker: Worker): boolean => worker.source === 'herdr' || (!isTauri() && worker.source === 'fake');
+/** Prompting and focusing: only this machine's own herdr panes. */
+export const canControl = (worker: Worker): boolean =>
+  !worker.office && (worker.source === 'herdr' || (!isTauri() && worker.source === 'fake'));
+
+/** Reading the screen also works for herdr panes in other offices on the network. */
+export const canPeek = (worker: Worker): boolean => worker.source === 'herdr' || (!isTauri() && worker.source === 'fake');
 
 function demoScreen(worker: Worker): string {
   const t = new Date().toLocaleTimeString();

@@ -179,6 +179,7 @@ impl KiroSession {
             completions: self.completions,
             focused: false,
             pid: Some(self.pid),
+            office: None,
         }
     }
 }

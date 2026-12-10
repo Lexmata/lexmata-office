@@ -99,6 +99,7 @@ impl HerdrAgent {
             completions: self.completion_seq.unwrap_or(0),
             focused: self.focused,
             pid: None,
+            office: None,
         }
     }
 }

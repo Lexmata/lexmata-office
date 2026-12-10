@@ -22,6 +22,13 @@ export function duration(ms: number): string {
   return h % 24 ? `${d}d ${h % 24}h` : `${d}d`;
 }
 
+/** Where a worker runs, for people: `Windows`, `Ubuntu (WSL) on studio`. */
+export function whereLabel(worker: { host: string; office?: string }): string {
+  if (!worker.office) return hostLabel(worker.host);
+  // A peer's own machine is just "studio"; its other hosts say where on it.
+  return worker.host === 'local' ? worker.office : `${hostLabel(worker.host)} on ${worker.office}`;
+}
+
 /** Host label for people: `Windows`, `Ubuntu (WSL)`. */
 export function hostLabel(host: string): string {
   if (host === 'windows') return 'Windows';

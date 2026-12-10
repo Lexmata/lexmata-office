@@ -30,8 +30,8 @@ fn cwd_key(host: &str, cwd: &str) -> String {
 
 /// Drops observations of agents that a higher-priority source also reports.
 ///
-/// Two observations from different sources are the same agent when host,
-/// agent kind and cwd match and their pids do not disagree. Matching is one
+/// Two observations from different sources are the same agent when office,
+/// host, agent kind and cwd match and their pids do not disagree. Matching is one
 /// to one: two Claude sessions in a directory where herdr sees one pane leave
 /// one of them standing. Pid matches are taken first; ties go by id, so the
 /// result does not depend on the order sources answered in.
@@ -47,6 +47,7 @@ pub fn dedupe(mut observations: Vec<Observation>) -> Vec<Observation> {
         let candidates = || {
             kept.iter().enumerate().filter(|(i, k)| {
                 k.source > obs.source
+                    && k.office == obs.office
                     && k.host == obs.host
                     && k.kind == obs.kind
                     && key.is_some()
@@ -241,6 +242,7 @@ mod tests {
             completions: 0,
             focused: false,
             pid: None,
+            office: None,
         }
     }
 

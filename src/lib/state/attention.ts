@@ -31,7 +31,8 @@ export class AttentionTracker {
 
 /** Notification text for a worker that needs input. */
 export function notificationFor(worker: Worker): { title: string; body: string } {
-  const where = worker.repo?.name ?? worker.cwd?.split(/[\\/]/).filter(Boolean).pop() ?? worker.host;
+  const place = worker.repo?.name ?? worker.cwd?.split(/[\\/]/).filter(Boolean).pop() ?? worker.host;
+  const where = worker.office ? `${place} on ${worker.office}` : place;
   const who = worker.kind.charAt(0).toUpperCase() + worker.kind.slice(1);
   return {
     title: `${who} needs your input`,
