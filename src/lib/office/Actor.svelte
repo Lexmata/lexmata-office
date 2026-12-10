@@ -7,12 +7,12 @@
   import type { NavGrid } from '../anim/nav';
   import { OFFICE_SCALE, SEAT_Z } from '../anim/poses';
   import Character from '../character/Character.svelte';
-  import { dnaFor } from '../character/dna';
   import type { ExpressionName } from '../character/expressions';
   import { fnv1a } from '../character/prng';
   import type { JointName } from '../character/rig';
   import { HTML } from '@threlte/extras';
   import { focusWorker } from '../state/actions';
+  import { appearance } from '../state/appearance.svelte';
   import type { Worker } from '../state/types';
   import { ui } from '../state/ui.svelte';
   import { STATUS_LABEL, duration } from '../ui/format';
@@ -42,12 +42,17 @@
     registry: ActorRegistry;
     /** The cursor on the floor, lifted to head height, or null. */
     cursor: Vector3 | null;
+    /** In the mini office there is no cooler or door: everyone stays at their desk. */
+    mini?: boolean;
     ongone: (id: string) => void;
   };
 
-  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, ongone }: Props = $props();
+  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, mini = false, ongone }: Props = $props();
 
-  const dna = $derived(dnaFor(seed, worker.kind));
+  const dna = $derived(appearance.dna(seed, worker.kind));
+  $effect(() => {
+    ui.seeds.set(id, seed);
+  });
 
   function placesFor(pod: Pod, desk: number, size: number): Places {
     const f = fixtures(size);
@@ -68,7 +73,10 @@
     };
   }
 
-  const places = $derived(placesFor(pod, desk, roomSize));
+  const places = $derived.by(() => {
+    const p = placesFor(pod, desk, roomSize);
+    return mini ? { ...p, cooler: p.stand, coolerYaw: p.seatYaw, doorIn: p.stand, doorOut: p.stand } : p;
+  });
   const deskAt = $derived(deskTransform(pod, desk));
 
   const animator = untrack(() => new Animator(worker.status, fnv1a(id) % 1000, places, seated, performance.now() / 1000));

@@ -3,6 +3,7 @@
   import { ui } from '../state/ui.svelte';
   import { workerStore } from '../state/workers.svelte';
   import { STATUS_COLOR } from '../office/status';
+  import Customiser from './Customiser.svelte';
   import { STATUS_LABEL, duration, hostLabel } from './format';
 
   const PEEK_LINES = 40;
@@ -10,6 +11,8 @@
 
   const worker = $derived(ui.selected ? workerStore.workers.get(ui.selected) : undefined);
   const controllable = $derived(worker ? canControl(worker) : false);
+  const seed = $derived(ui.selected ? ui.seeds.get(ui.selected) : undefined);
+  let customising = $state(false);
 
   let screen = $state('');
   let peekError = $state<string | null>(null);
@@ -147,7 +150,18 @@
         {#if notice}<p class:error={notice.error} class="notice">{notice.text}</p>{/if}
       </section>
     {:else}
-      <p class="hint">This worker comes from {worker.source === 'kiro' ? 'Kiro' : 'a Claude transcript'}, so the office can watch it but not control it.</p>
+      <p class="hint" data-source={worker.source}>This worker comes from {worker.source === 'kiro' ? 'Kiro' : 'a Claude transcript'}, so the office can watch it but not control it.</p>
+    {/if}
+
+    {#if seed}
+      <section class="custom">
+        <button class="toggle" aria-expanded={customising} onclick={() => (customising = !customising)}>
+          {customising ? '▾' : '▸'} Customise their look
+        </button>
+        {#if customising}
+          <Customiser {seed} kind={worker.kind} />
+        {/if}
+      </section>
     {/if}
   </aside>
 {/if}
@@ -292,6 +306,13 @@
   .notice {
     margin: 6px 0 0;
     font-size: 12px;
+  }
+  .toggle {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: 600 13px system-ui, sans-serif;
+    color: #5b4a3c;
   }
   .hint {
     color: #8a7866;

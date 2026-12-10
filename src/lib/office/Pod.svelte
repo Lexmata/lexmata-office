@@ -4,9 +4,15 @@
   import Desk from './Desk.svelte';
   import { DESKS, type Pod } from './layout';
 
-  type Props = { pod: Pod };
+  import { toon } from './toon';
 
-  let { pod }: Props = $props();
+  type Props = {
+    pod: Pod;
+    /** 0 by day, 1 at night: the pendant lamp over the pod. */
+    lamps?: number;
+  };
+
+  let { pod, lamps = 0 }: Props = $props();
 
   // Workers are drawn by the scene's actors, so they can walk; the pod only lights up occupied screens.
   const occupants = $derived(new Map(pod.seats.map((seat) => [seat.desk, seat])));
@@ -14,8 +20,27 @@
 
 <T.Group position={pod.position}>
   {#each DESKS as desk, i (i)}
-    <Desk position={desk.position} rotation={desk.rotation} status={occupants.get(i)?.worker.status ?? null} />
+    <Desk position={desk.position} rotation={desk.rotation} status={occupants.get(i)?.worker.status ?? null}
+      papers={Math.min(8, occupants.get(i)?.worker.completions ?? 0)}
+    />
   {/each}
+
+  <!-- pendant lamp over the middle of the pod -->
+  <T.Group position.y={3.05}>
+    <T.Mesh position.y={0.2} material={toon('#5b6470')}>
+      <T.CylinderGeometry args={[0.012, 0.012, 0.4, 6]} />
+    </T.Mesh>
+    <T.Mesh castShadow material={toon('#f2e6d0')}>
+      <T.ConeGeometry args={[0.32, 0.26, 20, 1, true]} />
+    </T.Mesh>
+    <T.Mesh position.y={-0.1}>
+      <T.SphereGeometry args={[0.09, 14, 10]} />
+      <T.MeshBasicMaterial color={lamps > 0.05 ? '#fff2c4' : '#e8e2d6'} />
+    </T.Mesh>
+    {#if lamps > 0.05}
+      <T.PointLight position.y={-0.4} color="#ffd9a0" intensity={lamps * 6} distance={6} decay={1.6} />
+    {/if}
+  </T.Group>
 
   <HTML position={[0, 2.4, 0]} center pointerEvents="none">
     <div class="sign">

@@ -12,13 +12,28 @@
     rotation?: number;
     /** Status of whoever sits here; the screen is off for an empty desk. */
     status?: WorkerStatus | null;
+    /** Finished papers stacked in the outbox tray. */
+    papers?: number;
     /** Whoever sits here, rendered in desk space (chair at +z, monitor at -z). */
     children?: Snippet;
   };
 
-  let { position = [0, 0, 0], rotation = 0, status = null, children }: Props = $props();
+  let { position = [0, 0, 0], rotation = 0, status = null, papers = 0, children }: Props = $props();
 
   const screen = $derived(SCREEN[status ?? 'off']);
+
+  // A new paper drops into the outbox when the count goes up.
+  let drop = $state<Group>();
+  let dropY = 0;
+  let shownPapers = 0;
+  useTask((dt) => {
+    if (papers > shownPapers) dropY = 0.45;
+    shownPapers = papers;
+    if (dropY <= 0 || !drop) return;
+    dropY = Math.max(0, dropY - dt * 1.6);
+    drop.position.y = dropY;
+    drop.rotation.y = dropY * 2;
+  });
 
   // Lines of "code" scrolling up the screen while working.
   const LINES = 7;
@@ -106,6 +121,28 @@
   <T.Mesh position={[0.55, 0.85, 0.05]} castShadow material={toon(palette.mug)}>
     <T.CylinderGeometry args={[0.06, 0.055, 0.13, 16]} />
   </T.Mesh>
+
+  <!-- outbox tray with finished papers -->
+  <T.Group position={[-0.58, 0.79, 0.12]} rotation.y={0.15}>
+    <T.Mesh position.y={0.015} castShadow material={toon(palette.tray)}>
+      <T.BoxGeometry args={[0.3, 0.03, 0.22]} />
+    </T.Mesh>
+    {#each { length: papers } as _, i (i)}
+      {#if i === papers - 1}
+        <T.Group position.y={0.034 + i * 0.008}>
+          <T.Group bind:ref={drop}>
+            <T.Mesh material={toon('#ffffff')}>
+              <T.BoxGeometry args={[0.21, 0.006, 0.15]} />
+            </T.Mesh>
+          </T.Group>
+        </T.Group>
+      {:else}
+        <T.Mesh position.y={0.034 + i * 0.008} rotation.y={(i % 3) * 0.05 - 0.05} material={toon('#ffffff')}>
+          <T.BoxGeometry args={[0.21, 0.006, 0.15]} />
+        </T.Mesh>
+      {/if}
+    {/each}
+  </T.Group>
 
   <!-- chair -->
   <T.Group position={[0, 0, 0.75]}>

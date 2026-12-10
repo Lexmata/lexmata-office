@@ -2,6 +2,8 @@
 class UiState {
   hovered = $state<string | null>(null);
   selected = $state<string | null>(null);
+  /** Appearance seed of each drawn worker, so the panel can customise them. */
+  readonly seeds = new Map<string, string>();
 }
 
 export const ui = new UiState();

@@ -22,4 +22,5 @@ export const palette = {
   doorFrame: '#a97c55',
   doorKnob: '#f2d06b',
   hallway: '#5d5248',
+  tray: '#6f8fae',
 } as const;

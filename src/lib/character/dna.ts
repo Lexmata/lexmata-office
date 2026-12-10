@@ -69,7 +69,8 @@ export function kindClass(kind: string): KindClass {
   return k === 'claude' || k === 'kiro' ? k : 'other';
 }
 
-function compatible(chosen: readonly Accessory[], next: Accessory): boolean {
+/** Whether `next` can be worn alongside `chosen`. */
+export function compatible(chosen: readonly Accessory[], next: Accessory): boolean {
   if (chosen.includes(next)) return false;
   if (HEADWEAR.includes(next) && chosen.some((a) => HEADWEAR.includes(a))) return false;
   const pair = new Set([...chosen, next]);
