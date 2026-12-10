@@ -1,0 +1,14 @@
+{
+  "pid": 2002,
+  "sessionId": "bbbbbbbb-0000-4000-8000-000000000002",
+  "cwd": "/home/dev/Projects/vpn",
+  "startedAt": 1767261600000,
+  "version": "2.1.0",
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "name": "vpn-2b",
+  "updatedAt": 1767261700000,
+  "status": "waiting",
+  "statusUpdatedAt": 1767261700000,
+  "waitingFor": "input needed"
+}

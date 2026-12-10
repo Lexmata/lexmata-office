@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_11111111-aaaa-4aaa-8aaa-000000000001",
+  "title": "Add a settings page",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "/home/dev/Projects/office"
+  ],
+  "rootPaths": [
+    "/home/dev/Projects/office"
+  ],
+  "createdAt": "2026-01-01T10:00:00.000Z",
+  "lastModifiedAt": "2026-01-01T10:05:00.000Z",
+  "modelId": "auto",
+  "autopilot": false,
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "executionTarget": {
+        "kind": "local"
+      }
+    }
+  }
+}

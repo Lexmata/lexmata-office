@@ -7,12 +7,10 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, bail};
 use serde::Deserialize;
 
-use super::host::Host;
+use super::host::{Host, RepoCache};
 use super::{AgentKind, BoxFuture, Observation, RepoInfo, Source, SourceKind, WorkerStatus};
 
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(5);
-/// How long a repo lookup stays fresh; branches change, so not forever.
-const REPO_TTL: Duration = Duration::from_secs(15);
 /// How long to wait before looking for herdr again on a host that lacked it.
 const MISSING_RETRY: Duration = Duration::from_secs(60);
 
@@ -100,6 +98,7 @@ impl HerdrAgent {
             status: self.status(),
             completions: self.completion_seq.unwrap_or(0),
             focused: self.focused,
+            pid: None,
         }
     }
 }
@@ -126,7 +125,7 @@ type Cache<K, V> = Mutex<HashMap<K, (Instant, V)>>;
 pub struct HerdrSource {
     /// Resolved herdr executable per host; `None` when herdr is not installed.
     programs: Cache<Host, Option<String>>,
-    repos: Cache<(Host, String), Option<RepoInfo>>,
+    repos: RepoCache,
 }
 
 impl HerdrSource {
@@ -159,21 +158,6 @@ impl HerdrSource {
             .unwrap()
             .insert(host.clone(), (Instant::now(), program.clone()));
         program
-    }
-
-    async fn repo(&self, host: &Host, dir: &str) -> Option<RepoInfo> {
-        let key = (host.clone(), dir.to_owned());
-        if let Some((at, repo)) = self.repos.lock().unwrap().get(&key)
-            && at.elapsed() < REPO_TTL
-        {
-            return repo.clone();
-        }
-        let repo = host.repo_info(dir).await;
-        self.repos
-            .lock()
-            .unwrap()
-            .insert(key, (Instant::now(), repo.clone()));
-        repo
     }
 
     async fn snapshot(&self, host: &Host) -> anyhow::Result<Vec<Observation>> {
@@ -214,7 +198,7 @@ impl HerdrSource {
         let mut observations = Vec::with_capacity(agents.len());
         for agent in &agents {
             let repo = match agent.working_dir() {
-                Some(dir) => self.repo(host, dir).await,
+                Some(dir) => self.repos.get(host, dir).await,
                 None => None,
             };
             observations.push(agent.observation(&host_id, repo));
