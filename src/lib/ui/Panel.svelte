@@ -3,6 +3,8 @@
   import { ui } from '../state/ui.svelte';
   import { workerStore } from '../state/workers.svelte';
   import { STATUS_COLOR } from '../office/status';
+  import { settings } from '../state/settings.svelte';
+  import CastPicker from './CastPicker.svelte';
   import Customiser from './Customiser.svelte';
   import { STATUS_LABEL, duration, hostLabel } from './format';
 
@@ -159,7 +161,11 @@
           {customising ? '▾' : '▸'} Customise their look
         </button>
         {#if customising}
-          <Customiser {seed} kind={worker.kind} />
+          {#if settings.style === 'sprites'}
+            <CastPicker {seed} kind={worker.kind} />
+          {:else}
+            <Customiser {seed} kind={worker.kind} />
+          {/if}
         {/if}
       </section>
     {/if}

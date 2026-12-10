@@ -13,6 +13,10 @@
   import { HTML } from '@threlte/extras';
   import { focusWorker } from '../state/actions';
   import { appearance } from '../state/appearance.svelte';
+  import { settings } from '../state/settings.svelte';
+  import { CAST, castById } from '../sprites/cast';
+  import { castFor, frameFor, spriteView, type FrameName } from '../sprites/frames';
+  import SpriteCharacter from '../sprites/SpriteCharacter.svelte';
   import type { Worker } from '../state/types';
   import { ui } from '../state/ui.svelte';
   import { STATUS_LABEL, duration } from '../ui/format';
@@ -42,14 +46,23 @@
     registry: ActorRegistry;
     /** The cursor on the floor, lifted to head height, or null. */
     cursor: Vector3 | null;
+    /** Day/night tint for sprites, which ignore scene lights. */
+    tint?: string;
     /** In the mini office there is no cooler or door: everyone stays at their desk. */
     mini?: boolean;
     ongone: (id: string) => void;
   };
 
-  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, mini = false, ongone }: Props = $props();
+  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, tint = '#ffffff', mini = false, ongone }: Props = $props();
 
   const dna = $derived(appearance.dna(seed, worker.kind));
+  const sprite = $derived(
+    settings.style === 'sprites'
+      ? (castById(appearance.sprite(seed, worker.kind) ?? '') ?? castById(castFor(CAST, seed, worker.kind)?.id ?? ''))
+      : undefined,
+  );
+  let frame = $state<FrameName>('standing');
+  let flip = $state(false);
   $effect(() => {
     ui.seeds.set(id, seed);
   });
@@ -95,6 +108,7 @@
   // New DNA means new meshes: forget the cached spring bones and eyes.
   $effect(() => {
     void dna;
+    void sprite;
     animator.rescan();
   });
 
@@ -114,6 +128,18 @@
     });
 
     if (animator.expression !== expression) expression = animator.expression;
+
+    if (sprite) {
+      const cam = camera.current.position;
+      const view = spriteView(animator.yaw, Math.atan2(cam.x - body.position.x, cam.z - body.position.z));
+      let next = frameFor(animator.pose, view.back);
+      // A two-frame step: the stride frame on each footfall, standing in between.
+      if (animator.pose === 'walk' && Math.sin(animator.stepPhase) ** 2 < 0.35) next = view.back ? 'backStanding' : 'standing';
+      if (next !== frame) frame = next;
+      if (view.flip !== flip) flip = view.flip;
+      // A little waddle while walking.
+      if (joints.root) joints.root.rotation.z = animator.pose === 'walk' ? Math.sin(animator.stepPhase) * 0.06 : 0;
+    }
     const fx = animator.effects;
     if (fx.join() !== effects.join()) {
       if (fx.includes('confetti') && !effects.includes('confetti')) confetti++;
@@ -155,7 +181,13 @@
     if (!removed) void focusWorker(worker).catch((err: unknown) => console.warn('[office] focus failed', err));
   }}
 >
-  <Character {dna} {expression} scale={OFFICE_SCALE} bind:joints />
+  {#if sprite}
+    {#key sprite.id}
+      <SpriteCharacter cast={sprite} {frame} {flip} {tint} bind:joints />
+    {/key}
+  {:else}
+    <Character {dna} {expression} scale={OFFICE_SCALE} bind:joints />
+  {/if}
 </T.Group>
 
 {#if hovered || selected}
