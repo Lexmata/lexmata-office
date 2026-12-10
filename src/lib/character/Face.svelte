@@ -37,28 +37,31 @@
 {#snippet eye(s: number)}
   {@const at = onSphere(R, EYE_X * s, EYE_Y, -0.012)}
   <T.Group position={at.position} rotation={at.rotation}>
-    <T.Group scale={[shape.sx, shape.sy, 1]}>
-      <T.Mesh scale.z={0.45} material={toon('#ffffff')}>
-        <T.SphereGeometry args={[EYE_R, 20, 14]} />
-      </T.Mesh>
-      <T.Mesh position.z={0.012} scale.z={0.35} material={toon(dna.eyes.iris)}>
-        <T.SphereGeometry args={[0.04, 18, 12]} />
-      </T.Mesh>
-      <T.Mesh position.z={0.019} scale.z={0.3} material={toon('#1f1a24')}>
-        <T.SphereGeometry args={[0.021 * expression.pupil, 14, 10]} />
-      </T.Mesh>
-      <T.Mesh position={[0.016 * s, 0.02, 0.027]} material={toon('#ffffff')}>
-        <T.SphereGeometry args={[0.012, 10, 8]} />
-      </T.Mesh>
-      <T.Mesh position={[-0.012 * s, -0.016, 0.027]} material={toon('#ffffff')}>
-        <T.SphereGeometry args={[0.0065, 8, 6]} />
-      </T.Mesh>
-      {#if lid > 0.02}
-        <!-- upper lid: a dome over the top of the eye that grows downward -->
-        <T.Mesh scale.z={0.5} material={toon(dna.skin)}>
-          <T.SphereGeometry args={[EYE_R * 1.05, 20, 10, 0, Math.PI * 2, 0, lid * Math.PI]} />
+    <!-- the animator squashes this group to blink -->
+    <T.Group name="blink">
+      <T.Group scale={[shape.sx, shape.sy, 1]}>
+        <T.Mesh scale.z={0.45} material={toon('#ffffff')}>
+          <T.SphereGeometry args={[EYE_R, 20, 14]} />
         </T.Mesh>
-      {/if}
+        <T.Mesh position.z={0.012} scale.z={0.35} material={toon(dna.eyes.iris)}>
+          <T.SphereGeometry args={[0.04, 18, 12]} />
+        </T.Mesh>
+        <T.Mesh position.z={0.019} scale.z={0.3} material={toon('#1f1a24')}>
+          <T.SphereGeometry args={[0.021 * expression.pupil, 14, 10]} />
+        </T.Mesh>
+        <T.Mesh position={[0.016 * s, 0.02, 0.027]} material={toon('#ffffff')}>
+          <T.SphereGeometry args={[0.012, 10, 8]} />
+        </T.Mesh>
+        <T.Mesh position={[-0.012 * s, -0.016, 0.027]} material={toon('#ffffff')}>
+          <T.SphereGeometry args={[0.0065, 8, 6]} />
+        </T.Mesh>
+        {#if lid > 0.02}
+          <!-- upper lid: a dome over the top of the eye that grows downward -->
+          <T.Mesh scale.z={0.5} material={toon(dna.skin)}>
+            <T.SphereGeometry args={[EYE_R * 1.05, 20, 10, 0, Math.PI * 2, 0, lid * Math.PI]} />
+          </T.Mesh>
+        {/if}
+      </T.Group>
     </T.Group>
   </T.Group>
 {/snippet}

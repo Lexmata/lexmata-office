@@ -18,4 +18,8 @@ export const palette = {
   plant: '#7fbf7f',
   cooler: '#cfe8f5',
   coolerBody: '#f7f7f7',
+  door: '#c99a6e',
+  doorFrame: '#a97c55',
+  doorKnob: '#f2d06b',
+  hallway: '#5d5248',
 } as const;

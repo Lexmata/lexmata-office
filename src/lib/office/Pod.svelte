@@ -1,40 +1,20 @@
 <script lang="ts">
   import { T } from '@threlte/core';
   import { HTML } from '@threlte/extras';
-  import { OFFICE_SCALE, SEATED, SEAT_HEIGHT, SEAT_Z } from '../anim/poses';
-  import Character from '../character/Character.svelte';
-  import { dnaFor } from '../character/dna';
   import Desk from './Desk.svelte';
   import { DESKS, type Pod } from './layout';
-  import { STATUS_COLOR, STATUS_EXPRESSION } from './status';
-  import { toon } from './toon';
 
   type Props = { pod: Pod };
 
   let { pod }: Props = $props();
 
+  // Workers are drawn by the scene's actors, so they can walk; the pod only lights up occupied screens.
   const occupants = $derived(new Map(pod.seats.map((seat) => [seat.desk, seat])));
 </script>
 
 <T.Group position={pod.position}>
   {#each DESKS as desk, i (i)}
-    {@const seat = occupants.get(i)}
-    <Desk position={desk.position} rotation={desk.rotation}>
-      {#if seat}
-        <Character
-          dna={dnaFor(seat.seed, seat.worker.kind)}
-          expression={STATUS_EXPRESSION[seat.worker.status]}
-          position={[0, SEAT_HEIGHT, SEAT_Z]}
-          rotation={Math.PI}
-          scale={OFFICE_SCALE}
-          pose={SEATED}
-        />
-        <!-- status marker above the head -->
-        <T.Mesh position={[0, 1.75, SEAT_Z]} material={toon(STATUS_COLOR[seat.worker.status])}>
-          <T.OctahedronGeometry args={[0.07, 0]} />
-        </T.Mesh>
-      {/if}
-    </Desk>
+    <Desk position={desk.position} rotation={desk.rotation} status={occupants.get(i)?.worker.status ?? null} />
   {/each}
 
   <HTML position={[0, 2.4, 0]} center pointerEvents="none">
