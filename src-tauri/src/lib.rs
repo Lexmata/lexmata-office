@@ -1,10 +1,11 @@
 mod commands;
+mod dna_store;
 mod merger;
 mod poller;
 mod sources;
 mod tray;
 
-use tauri::State;
+use tauri::{Manager, State};
 
 use merger::Snapshot;
 use poller::OfficeState;
@@ -27,6 +28,8 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(OfficeState::default())
         .setup(|app| {
+            let dna_path = app.path().app_data_dir()?.join("dna.json");
+            app.manage(dna_store::DnaStore::open(dna_path));
             tray::create(app.handle())?;
             poller::spawn(app.handle().clone());
             Ok(())
@@ -38,6 +41,9 @@ pub fn run() {
             commands::focus_worker,
             commands::prompt_worker,
             tray::set_attention,
+            tray::toggle_mini,
+            dna_store::load_dna,
+            dna_store::save_dna,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Lexmata Office");

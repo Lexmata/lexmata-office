@@ -2,10 +2,11 @@
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, Runtime, Wry};
+use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder, Wry};
 
 const TRAY_ID: &str = "office";
 const MAIN_WINDOW: &str = "main";
+const MINI_WINDOW: &str = "mini";
 const APP_NAME: &str = "Lexmata Office";
 
 /// Menu items whose text changes at runtime.
@@ -25,9 +26,10 @@ pub fn show_office<R: Runtime>(app: &AppHandle<R>) {
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let attention = MenuItem::with_id(app, "attention", attention_text(0), false, None::<&str>)?;
     let show = MenuItem::with_id(app, "show", "Show office", true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", "Mini mode", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&attention, &separator, &show, &quit])?;
+    let menu = Menu::with_items(app, &[&attention, &separator, &show, &mini, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip(APP_NAME)
@@ -35,6 +37,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_office(app),
+            "mini" => {
+                if let Err(err) = toggle_mini_window(app) {
+                    eprintln!("[office] mini mode failed: {err}");
+                }
+            }
             "quit" => app.exit(0),
             _ => {}
         })
@@ -54,6 +61,32 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     builder.build(app)?;
     app.manage(TrayItems { attention });
     Ok(())
+}
+
+/// Opens the mini office (a small, frameless, always-on-top window showing
+/// only busy pods), or closes it if it is already open.
+pub fn toggle_mini_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(MINI_WINDOW) {
+        return window.close();
+    }
+    WebviewWindowBuilder::new(app, MINI_WINDOW, WebviewUrl::App("index.html#/mini".into()))
+        .title("Lexmata Office (mini)")
+        .inner_size(380.0, 300.0)
+        .min_inner_size(220.0, 180.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(true)
+        .build()?;
+    Ok(())
+}
+
+/// Toggles mini mode from the frontend.
+#[tauri::command]
+pub fn toggle_mini(app: AppHandle) -> Result<(), String> {
+    toggle_mini_window(&app).map_err(|e| e.to_string())
 }
 
 fn attention_text(count: u32) -> String {
