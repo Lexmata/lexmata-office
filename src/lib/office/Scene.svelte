@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { Vector3 } from 'three';
   import { NavGrid } from '../anim/nav';
+  import { appearance } from '../state/appearance.svelte';
   import { trophiesFor } from '../state/tally';
   import { tally } from '../state/tally.svelte';
   import { workerStore } from '../state/workers.svelte';
@@ -33,6 +34,7 @@
   let connectedAt = performance.now();
   onMount(() => {
     connectedAt = performance.now();
+    void appearance.load();
     const stop = workerStore.connect();
     return () => void stop.then((fn) => fn());
   });
