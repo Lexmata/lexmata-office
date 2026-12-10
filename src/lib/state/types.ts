@@ -23,6 +23,8 @@ export type Worker = {
   status: WorkerStatus;
   completions: number;
   focused: boolean;
+  /** The agent's process id on its host; absent when unknown (always for herdr). */
+  pid?: number;
   /** Unix ms when `status` last changed. */
   sinceMs: number;
 };
