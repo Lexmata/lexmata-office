@@ -55,7 +55,7 @@
   useTask((dt) => {
     t += dt;
     swing = damp(swing, using('fridge') ? 1 : 0, 4, dt);
-    if (fridgeDoor) fridgeDoor.rotation.y = -swing * 1.7;
+    if (fridgeDoor) fridgeDoor.rotation.y = swing * 1.7;
     const coffee = using('coffee');
     if (coffee !== brewing) brewing = coffee;
 
@@ -229,19 +229,19 @@
   <T.Mesh position={[0, 1.42, FRIDGE.d / 2 + 0.025]} castShadow material={toon('#f7fafc')}>
     <T.BoxGeometry args={[FRIDGE.w, 0.56, 0.05]} />
   </T.Mesh>
-  <T.Mesh position={[FRIDGE.w / 2 - 0.08, 1.28, FRIDGE.d / 2 + 0.07]} material={toon('#b8c4cc')}>
+  <T.Mesh position={[-FRIDGE.w / 2 + 0.08, 1.28, FRIDGE.d / 2 + 0.07]} material={toon('#b8c4cc')}>
     <T.BoxGeometry args={[0.03, 0.22, 0.03]} />
   </T.Mesh>
-  <!-- fridge door, hinged on its left edge -->
-  <T.Group bind:ref={fridgeDoor} position={[-FRIDGE.w / 2, 0, FRIDGE.d / 2]}>
-    <T.Mesh position={[FRIDGE.w / 2, 0.6, 0.025]} castShadow material={toon('#f7fafc')}>
+  <!-- fridge door, hinged on its right edge so it opens away from whoever is at it -->
+  <T.Group bind:ref={fridgeDoor} position={[FRIDGE.w / 2, 0, FRIDGE.d / 2]}>
+    <T.Mesh position={[-FRIDGE.w / 2, 0.6, 0.025]} castShadow material={toon('#f7fafc')}>
       <T.BoxGeometry args={[FRIDGE.w, 1.12, 0.05]} />
     </T.Mesh>
-    <T.Mesh position={[FRIDGE.w - 0.08, 0.95, 0.07]} material={toon('#b8c4cc')}>
+    <T.Mesh position={[-FRIDGE.w + 0.08, 0.95, 0.07]} material={toon('#b8c4cc')}>
       <T.BoxGeometry args={[0.03, 0.3, 0.03]} />
     </T.Mesh>
     <!-- magnets -->
-    {#each [['#f28f8f', 0.2, 0.85], ['#7aa6c2', 0.38, 0.7], ['#f2d06b', 0.26, 0.55]] as [color, mx, my] (color)}
+    {#each [['#f28f8f', -0.2, 0.85], ['#7aa6c2', -0.38, 0.7], ['#f2d06b', -0.26, 0.55]] as [color, mx, my] (color)}
       <T.Mesh position={[Number(mx), Number(my), 0.055]} rotation.x={Math.PI / 2} material={toon(String(color))}>
         <T.CylinderGeometry args={[0.03, 0.03, 0.015, 12]} />
       </T.Mesh>
