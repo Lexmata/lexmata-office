@@ -2,6 +2,7 @@
 name = "lexmata-office"
 version = "0.1.0"
 description = "A cute 3D office of the AI agents working on this machine"
+license = "MIT"
 edition = "2024"
 
 [lib]
