@@ -1,0 +1,35 @@
+{
+  "name": "lexmata-office",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.23.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-notification": "^2.8.1",
+    "@threlte/core": "^8.7.0",
+    "@threlte/extras": "^9.23.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tauri-apps/cli": "^2.13.0",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "sharp": "^0.35.6",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

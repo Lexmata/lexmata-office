@@ -1,0 +1,1208 @@
+{
+  "claude-kai": {
+    "kind": "claude",
+    "name": "Kai",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 167,
+        "h": 236,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 167,
+        "h": 236,
+        "seated": true
+      },
+      "stretch": {
+        "w": 186,
+        "h": 237,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 169,
+        "h": 238,
+        "seated": true
+      },
+      "headDown": {
+        "w": 166,
+        "h": 250,
+        "seated": false
+      },
+      "standing": {
+        "w": 167,
+        "h": 252,
+        "seated": false
+      },
+      "cheer": {
+        "w": 198,
+        "h": 246,
+        "seated": false
+      },
+      "walk": {
+        "w": 167,
+        "h": 247,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 161,
+        "h": 240,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 162,
+        "h": 242,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 161,
+        "h": 243,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 161,
+        "h": 241,
+        "seated": false
+      }
+    }
+  },
+  "claude-mina": {
+    "kind": "claude",
+    "name": "Mina",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 150,
+        "h": 232,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 150,
+        "h": 232,
+        "seated": true
+      },
+      "stretch": {
+        "w": 197,
+        "h": 236,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 169,
+        "h": 236,
+        "seated": true
+      },
+      "headDown": {
+        "w": 150,
+        "h": 238,
+        "seated": false
+      },
+      "standing": {
+        "w": 150,
+        "h": 241,
+        "seated": false
+      },
+      "cheer": {
+        "w": 193,
+        "h": 240,
+        "seated": false
+      },
+      "walk": {
+        "w": 151,
+        "h": 238,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 148,
+        "h": 233,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 148,
+        "h": 234,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 149,
+        "h": 234,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 163,
+        "h": 233,
+        "seated": false
+      }
+    }
+  },
+  "claude-ren": {
+    "kind": "claude",
+    "name": "Ren",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 169,
+        "h": 242,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 170,
+        "h": 243,
+        "seated": true
+      },
+      "stretch": {
+        "w": 211,
+        "h": 251,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 205,
+        "h": 252,
+        "seated": true
+      },
+      "headDown": {
+        "w": 170,
+        "h": 253,
+        "seated": false
+      },
+      "standing": {
+        "w": 170,
+        "h": 254,
+        "seated": false
+      },
+      "cheer": {
+        "w": 188,
+        "h": 252,
+        "seated": false
+      },
+      "walk": {
+        "w": 170,
+        "h": 249,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 168,
+        "h": 249,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 170,
+        "h": 249,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 169,
+        "h": 249,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 170,
+        "h": 248,
+        "seated": false
+      }
+    }
+  },
+  "claude-yuki": {
+    "kind": "claude",
+    "name": "Yuki",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 167,
+        "h": 236,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 167,
+        "h": 234,
+        "seated": true
+      },
+      "stretch": {
+        "w": 185,
+        "h": 233,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 168,
+        "h": 232,
+        "seated": true
+      },
+      "headDown": {
+        "w": 167,
+        "h": 250,
+        "seated": false
+      },
+      "standing": {
+        "w": 166,
+        "h": 250,
+        "seated": false
+      },
+      "cheer": {
+        "w": 186,
+        "h": 250,
+        "seated": false
+      },
+      "walk": {
+        "w": 167,
+        "h": 251,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 164,
+        "h": 235,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 163,
+        "h": 235,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 164,
+        "h": 238,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 162,
+        "h": 236,
+        "seated": false
+      }
+    }
+  },
+  "claude-hana": {
+    "kind": "claude",
+    "name": "Hana",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 142,
+        "h": 205,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 141,
+        "h": 206,
+        "seated": true
+      },
+      "stretch": {
+        "w": 192,
+        "h": 212,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 177,
+        "h": 209,
+        "seated": true
+      },
+      "headDown": {
+        "w": 141,
+        "h": 219,
+        "seated": false
+      },
+      "standing": {
+        "w": 141,
+        "h": 219,
+        "seated": false
+      },
+      "cheer": {
+        "w": 201,
+        "h": 222,
+        "seated": false
+      },
+      "walk": {
+        "w": 142,
+        "h": 220,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 142,
+        "h": 213,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 145,
+        "h": 220,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 145,
+        "h": 217,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 144,
+        "h": 211,
+        "seated": false
+      }
+    }
+  },
+  "claude-taro": {
+    "kind": "claude",
+    "name": "Taro",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 155,
+        "h": 225,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 158,
+        "h": 224,
+        "seated": true
+      },
+      "stretch": {
+        "w": 186,
+        "h": 225,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 184,
+        "h": 247,
+        "seated": true
+      },
+      "headDown": {
+        "w": 150,
+        "h": 247,
+        "seated": false
+      },
+      "standing": {
+        "w": 150,
+        "h": 247,
+        "seated": false
+      },
+      "cheer": {
+        "w": 188,
+        "h": 246,
+        "seated": false
+      },
+      "walk": {
+        "w": 149,
+        "h": 245,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 146,
+        "h": 236,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 147,
+        "h": 236,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 147,
+        "h": 243,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 146,
+        "h": 236,
+        "seated": false
+      }
+    }
+  },
+  "kiro-luna": {
+    "kind": "kiro",
+    "name": "Luna",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 191,
+        "h": 230,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 191,
+        "h": 229,
+        "seated": true
+      },
+      "stretch": {
+        "w": 214,
+        "h": 237,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 191,
+        "h": 230,
+        "seated": true
+      },
+      "headDown": {
+        "w": 191,
+        "h": 246,
+        "seated": false
+      },
+      "standing": {
+        "w": 191,
+        "h": 249,
+        "seated": false
+      },
+      "cheer": {
+        "w": 210,
+        "h": 250,
+        "seated": false
+      },
+      "walk": {
+        "w": 200,
+        "h": 251,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 145,
+        "h": 245,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 144,
+        "h": 244,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 143,
+        "h": 247,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 144,
+        "h": 245,
+        "seated": false
+      }
+    }
+  },
+  "kiro-sora": {
+    "kind": "kiro",
+    "name": "Sora",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 178,
+        "h": 223,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 178,
+        "h": 225,
+        "seated": true
+      },
+      "stretch": {
+        "w": 187,
+        "h": 231,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 188,
+        "h": 231,
+        "seated": true
+      },
+      "headDown": {
+        "w": 178,
+        "h": 243,
+        "seated": false
+      },
+      "standing": {
+        "w": 177,
+        "h": 244,
+        "seated": false
+      },
+      "cheer": {
+        "w": 191,
+        "h": 245,
+        "seated": false
+      },
+      "walk": {
+        "w": 177,
+        "h": 247,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 174,
+        "h": 235,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 173,
+        "h": 237,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 172,
+        "h": 239,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 172,
+        "h": 229,
+        "seated": false
+      }
+    }
+  },
+  "kiro-momo": {
+    "kind": "kiro",
+    "name": "Momo",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 182,
+        "h": 239,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 181,
+        "h": 238,
+        "seated": true
+      },
+      "stretch": {
+        "w": 201,
+        "h": 238,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 183,
+        "h": 239,
+        "seated": true
+      },
+      "headDown": {
+        "w": 184,
+        "h": 250,
+        "seated": false
+      },
+      "standing": {
+        "w": 181,
+        "h": 253,
+        "seated": false
+      },
+      "cheer": {
+        "w": 216,
+        "h": 253,
+        "seated": false
+      },
+      "walk": {
+        "w": 181,
+        "h": 256,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 178,
+        "h": 231,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 176,
+        "h": 234,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 179,
+        "h": 234,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 181,
+        "h": 224,
+        "seated": false
+      }
+    }
+  },
+  "kiro-jin": {
+    "kind": "kiro",
+    "name": "Jin",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 144,
+        "h": 221,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 152,
+        "h": 221,
+        "seated": true
+      },
+      "stretch": {
+        "w": 196,
+        "h": 239,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 160,
+        "h": 239,
+        "seated": true
+      },
+      "headDown": {
+        "w": 146,
+        "h": 241,
+        "seated": false
+      },
+      "standing": {
+        "w": 145,
+        "h": 241,
+        "seated": false
+      },
+      "cheer": {
+        "w": 197,
+        "h": 240,
+        "seated": false
+      },
+      "walk": {
+        "w": 146,
+        "h": 241,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 149,
+        "h": 234,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 148,
+        "h": 234,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 149,
+        "h": 234,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 148,
+        "h": 233,
+        "seated": false
+      }
+    }
+  },
+  "opencode-nao": {
+    "kind": "opencode",
+    "name": "Nao",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 246,
+        "h": 273,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 169,
+        "h": 249,
+        "seated": true
+      },
+      "stretch": {
+        "w": 185,
+        "h": 252,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 196,
+        "h": 257,
+        "seated": true
+      },
+      "headDown": {
+        "w": 167,
+        "h": 260,
+        "seated": false
+      },
+      "standing": {
+        "w": 168,
+        "h": 260,
+        "seated": false
+      },
+      "cheer": {
+        "w": 199,
+        "h": 259,
+        "seated": false
+      },
+      "walk": {
+        "w": 169,
+        "h": 258,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 169,
+        "h": 256,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 167,
+        "h": 254,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 169,
+        "h": 257,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 168,
+        "h": 256,
+        "seated": false
+      }
+    }
+  },
+  "opencode-rin": {
+    "kind": "opencode",
+    "name": "Rin",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 163,
+        "h": 223,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 164,
+        "h": 223,
+        "seated": true
+      },
+      "stretch": {
+        "w": 212,
+        "h": 223,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 169,
+        "h": 223,
+        "seated": true
+      },
+      "headDown": {
+        "w": 163,
+        "h": 237,
+        "seated": false
+      },
+      "standing": {
+        "w": 163,
+        "h": 240,
+        "seated": false
+      },
+      "cheer": {
+        "w": 198,
+        "h": 241,
+        "seated": false
+      },
+      "walk": {
+        "w": 163,
+        "h": 239,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 159,
+        "h": 233,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 157,
+        "h": 235,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 158,
+        "h": 236,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 160,
+        "h": 233,
+        "seated": false
+      }
+    }
+  },
+  "opencode-ivy": {
+    "kind": "opencode",
+    "name": "Ivy",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 146,
+        "h": 218,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 147,
+        "h": 217,
+        "seated": true
+      },
+      "stretch": {
+        "w": 196,
+        "h": 218,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 147,
+        "h": 218,
+        "seated": true
+      },
+      "headDown": {
+        "w": 147,
+        "h": 236,
+        "seated": false
+      },
+      "standing": {
+        "w": 146,
+        "h": 235,
+        "seated": false
+      },
+      "cheer": {
+        "w": 186,
+        "h": 237,
+        "seated": false
+      },
+      "walk": {
+        "w": 146,
+        "h": 236,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 149,
+        "h": 214,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 148,
+        "h": 221,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 146,
+        "h": 222,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 150,
+        "h": 209,
+        "seated": false
+      }
+    }
+  },
+  "other-aki": {
+    "kind": "other",
+    "name": "Aki",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 168,
+        "h": 225,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 167,
+        "h": 223,
+        "seated": true
+      },
+      "stretch": {
+        "w": 181,
+        "h": 224,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 191,
+        "h": 226,
+        "seated": true
+      },
+      "headDown": {
+        "w": 166,
+        "h": 243,
+        "seated": false
+      },
+      "standing": {
+        "w": 165,
+        "h": 242,
+        "seated": false
+      },
+      "cheer": {
+        "w": 194,
+        "h": 241,
+        "seated": false
+      },
+      "walk": {
+        "w": 167,
+        "h": 242,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 160,
+        "h": 228,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 159,
+        "h": 236,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 159,
+        "h": 236,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 160,
+        "h": 232,
+        "seated": false
+      }
+    }
+  },
+  "other-nori": {
+    "kind": "other",
+    "name": "Nori",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 167,
+        "h": 245,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 168,
+        "h": 247,
+        "seated": true
+      },
+      "stretch": {
+        "w": 195,
+        "h": 250,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 190,
+        "h": 255,
+        "seated": true
+      },
+      "headDown": {
+        "w": 169,
+        "h": 252,
+        "seated": false
+      },
+      "standing": {
+        "w": 167,
+        "h": 253,
+        "seated": false
+      },
+      "cheer": {
+        "w": 207,
+        "h": 251,
+        "seated": false
+      },
+      "walk": {
+        "w": 170,
+        "h": 250,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 161,
+        "h": 248,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 160,
+        "h": 248,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 159,
+        "h": 248,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 159,
+        "h": 247,
+        "seated": false
+      }
+    }
+  },
+  "other-sam": {
+    "kind": "other",
+    "name": "Sam",
+    "gender": "female",
+    "frames": {
+      "typing": {
+        "w": 141,
+        "h": 253,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 141,
+        "h": 252,
+        "seated": true
+      },
+      "stretch": {
+        "w": 169,
+        "h": 252,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 209,
+        "h": 264,
+        "seated": true
+      },
+      "headDown": {
+        "w": 142,
+        "h": 260,
+        "seated": false
+      },
+      "standing": {
+        "w": 140,
+        "h": 267,
+        "seated": false
+      },
+      "cheer": {
+        "w": 210,
+        "h": 265,
+        "seated": false
+      },
+      "walk": {
+        "w": 142,
+        "h": 264,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 133,
+        "h": 247,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 133,
+        "h": 250,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 134,
+        "h": 252,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 133,
+        "h": 246,
+        "seated": false
+      }
+    }
+  },
+  "other-pip": {
+    "kind": "other",
+    "name": "Pip",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 248,
+        "h": 270,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 177,
+        "h": 226,
+        "seated": true
+      },
+      "stretch": {
+        "w": 207,
+        "h": 227,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 176,
+        "h": 232,
+        "seated": true
+      },
+      "headDown": {
+        "w": 176,
+        "h": 246,
+        "seated": false
+      },
+      "standing": {
+        "w": 176,
+        "h": 247,
+        "seated": false
+      },
+      "cheer": {
+        "w": 205,
+        "h": 245,
+        "seated": false
+      },
+      "walk": {
+        "w": 176,
+        "h": 248,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 173,
+        "h": 228,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 169,
+        "h": 237,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 168,
+        "h": 236,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 172,
+        "h": 227,
+        "seated": false
+      }
+    }
+  },
+  "opencode-dex": {
+    "kind": "opencode",
+    "name": "Dex",
+    "gender": "male",
+    "frames": {
+      "typing": {
+        "w": 155,
+        "h": 242,
+        "seated": true
+      },
+      "leanBack": {
+        "w": 155,
+        "h": 241,
+        "seated": true
+      },
+      "stretch": {
+        "w": 198,
+        "h": 244,
+        "seated": true
+      },
+      "handRaised": {
+        "w": 162,
+        "h": 243,
+        "seated": true
+      },
+      "headDown": {
+        "w": 148,
+        "h": 263,
+        "seated": false
+      },
+      "standing": {
+        "w": 148,
+        "h": 263,
+        "seated": false
+      },
+      "cheer": {
+        "w": 194,
+        "h": 264,
+        "seated": false
+      },
+      "walk": {
+        "w": 149,
+        "h": 261,
+        "seated": false
+      },
+      "backTyping": {
+        "w": 147,
+        "h": 260,
+        "seated": false
+      },
+      "backWalk": {
+        "w": 146,
+        "h": 260,
+        "seated": false
+      },
+      "backStanding": {
+        "w": 147,
+        "h": 263,
+        "seated": false
+      },
+      "backLeanBack": {
+        "w": 151,
+        "h": 260,
+        "seated": false
+      }
+    }
+  }
+}

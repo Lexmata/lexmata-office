@@ -1,0 +1,12 @@
+{"id":"msg-0001","timestamp":"2026-01-01T10:00:00.000Z","payload":{"type":"session_start","agentType":"default-v2","backgroundExecution":false,"content":"(steering)","messageId":"m0"}}
+{"id":"msg-0002","timestamp":"2026-01-01T10:00:01.000Z","payload":{"type":"user","content":"add a settings page","documents":[],"images":[]}}
+{"id":"msg-0003","timestamp":"2026-01-01T10:00:01.000Z","payload":{"type":"turn_start","executionId":"exec-1","turnId":"turn-1","boundarySource":"observed"}}
+{"id":"msg-0004","timestamp":"2026-01-01T10:00:02.000Z","payload":{"type":"assistant","content":"I'll look at the routes first.","operationType":"Say","executionId":"exec-1","turnId":"turn-1"}}
+{"id":"msg-0005","timestamp":"2026-01-01T10:00:03.000Z","payload":{"type":"tool_call","toolCallId":"tc-1","toolName":"read_file","args":{"path":"src/routes.ts"},"status":"pending","title":"Read File","executionId":"exec-1","turnId":"turn-1"}}
+{"id":"msg-0006","timestamp":"2026-01-01T10:00:04.000Z","payload":{"type":"tool_result","toolCallId":"tc-1","content":"(file contents)","success":true,"executionId":"exec-1","turnId":"turn-1","status":"completed","kind":"read"}}
+{"id":"msg-0007","timestamp":"2026-01-01T10:00:05.000Z","payload":{"type":"turn_end","stopReason":"end_turn","executionId":"exec-1","turnId":"turn-1","boundarySource":"observed"}}
+{"id":"msg-0008","timestamp":"2026-01-01T10:00:05.000Z","payload":{"type":"session_event","category":"session_pause","context":{"executionId":"exec-1","turnId":"turn-1","status":"completed"}}}
+{"id":"msg-0009","timestamp":"2026-01-01T10:01:00.000Z","payload":{"type":"user","content":"now wire it into the menu","documents":[],"images":[]}}
+{"id":"msg-0010","timestamp":"2026-01-01T10:01:00.000Z","payload":{"type":"turn_start","executionId":"exec-2","turnId":"turn-2","boundarySource":"observed"}}
+{"id":"msg-0011","timestamp":"2026-01-01T10:01:01.000Z","payload":{"type":"session_metadata","key":"contextUsage","value":{"percent":12},"executionId":"exec-2"}}
+{"id":"msg-0012","timestamp":"2026-01-01T10:01:02.000Z","payload":{"type":"tool_call","toolCallId":"tc-2","toolName":"execute_bash","args":{"command":"npm test","description":"Run tests"},"status":"pending","title":"Run Command","executionId":"exec-2","turnId":"turn-2"}}

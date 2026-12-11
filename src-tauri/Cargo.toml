@@ -1,0 +1,27 @@
+[package]
+name = "lexmata-office"
+version = "0.1.0"
+description = "A cute 3D office of the AI agents working on this machine"
+edition = "2024"
+
+[lib]
+name = "lexmata_office_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.0", features = ["tray-icon"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.1", features = ["time", "process", "sync", "macros", "rt-multi-thread", "net"] }
+anyhow = "1.0.105"
+tauri-plugin-notification = "2.8.1"
+mdns-sd = "0.22.1"
+axum = { version = "0.8.9", default-features = false, features = ["tokio", "http1", "json", "query"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "query"] }
+gethostname = "1.1.0"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["test-util", "rt", "macros"] }

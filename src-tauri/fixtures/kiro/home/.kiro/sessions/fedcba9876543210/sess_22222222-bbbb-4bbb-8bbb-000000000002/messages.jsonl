@@ -1,0 +1,4 @@
+{"id":"msg-0013","timestamp":"2026-01-01T10:02:00.000Z","payload":{"type":"user","content":"rotate the keys","documents":[],"images":[]}}
+{"id":"msg-0014","timestamp":"2026-01-01T10:02:00.000Z","payload":{"type":"turn_start","executionId":"exec-3","turnId":"turn-3","boundarySource":"observed"}}
+{"id":"msg-0015","timestamp":"2026-01-01T10:02:01.000Z","payload":{"type":"tool_call","toolCallId":"tc-3","toolName":"execute_bash","args":{"command":"make rotate","description":"Rotate keys"},"status":"pending","title":"Run Command","executionId":"exec-3","turnId":"turn-3"}}
+{"id":"msg-0016","timestamp":"2026-01-01T10:02:02.000Z","payload":{"type":"pending_interaction","interactionType":"tool_approval","toolCallId":"tc-3","question":"Allow Run Command?","options":[{"optionId":"allow-once","name":"Allow once","kind":"allow_once"}],"executionId":"exec-3","consentRound":1}}

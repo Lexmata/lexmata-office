@@ -1,0 +1,13 @@
+{
+  "pid": 2003,
+  "sessionId": "cccccccc-0000-4000-8000-000000000003",
+  "cwd": "/home/dev/Projects/site",
+  "startedAt": 1767261600000,
+  "version": "2.1.0",
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "name": "site-3c",
+  "updatedAt": 1767261700000,
+  "status": "idle",
+  "statusUpdatedAt": 1767261700000
+}

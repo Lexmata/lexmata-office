@@ -1,0 +1,131 @@
+{
+  "template": "Game sprite sheet: a 4 by 3 grid of 12 equal square cells, one full-body figure per cell, centered with empty margin; figures never overlap or cross into another cell. No text, labels, numbers, grid lines, borders, furniture, chairs, desks, keyboards or props of any kind.\nCharacter, identical design in every cell: a super cute anime chibi {gender} office worker, about 2.5 heads tall, big round head, huge sparkly anime eyes with highlights, rosy blush, tiny body and stubby limbs, soft pastel cel shading, clean dark-brown lineart. {description}\nTOP ROW: all four figures are SEATED in mid-air, as if on an invisible chair that is not drawn: thighs horizontal, knees bent at a right angle, lower legs hanging straight down, feet not touching any floor. 3/4 front view, body turned slightly to the viewer's left. Cell 1: hands forward at chest height miming typing, focused determined face. Cell 2: leaning back relaxed, hands resting on lap, content smile. Cell 3: both arms stretched straight up overhead, eyes closed, happy yawn. Cell 4: right hand raised high waving for attention, surprised open mouth.\nMIDDLE ROW, same 3/4 front view. Cell 5: SEATED in mid-air like the top row, slumped forward with head down in hands, worried teary face. Cell 6: standing still, arms at sides, gentle smile. Cell 7: standing cheering with both fists raised high, small yellow sparkles, proud grin. Cell 8: walking mid-stride toward the viewer, one foot forward, arms swinging.\nBOTTOM ROW, seen directly from behind so only the back of the head and body show, face not visible. Cell 9: SEATED in mid-air like the top row, elbows raised as if typing. Cell 10: walking away mid-stride, one foot lifted. Cell 11: standing still, arms at sides. Cell 12: SEATED in mid-air like the top row, leaning back with arms behind head.\nBackground: perfectly flat solid pure chroma green #00FF00 filling the whole image, no ground shadows, no floor, no gradients, no vignette, and no green anywhere on the character.",
+  "members": [
+    {
+      "id": "claude-kai",
+      "kind": "claude",
+      "name": "Kai",
+      "gender": "male",
+      "description": "Fair skin. Short messy chestnut-brown hair with an ahoge. Warm orange hoodie over a white t-shirt, small lanyard badge, navy trousers, white sneakers."
+    },
+    {
+      "id": "claude-mina",
+      "kind": "claude",
+      "name": "Mina",
+      "gender": "female",
+      "description": "Light skin. Long straight black hair with blunt bangs, round thin glasses. Warm orange cardigan over a cream blouse, small lanyard badge, dark plaid pleated skirt, black tights, brown loafers."
+    },
+    {
+      "id": "claude-ren",
+      "kind": "claude",
+      "name": "Ren",
+      "gender": "male",
+      "description": "Tan skin. Spiky golden-blond hair, white headphones around the neck. Warm orange hoodie with little cat ears on the hood, small lanyard badge, grey joggers, red sneakers."
+    },
+    {
+      "id": "claude-yuki",
+      "kind": "claude",
+      "name": "Yuki",
+      "gender": "female",
+      "description": "Pale skin. Fluffy silver-white bob haircut, small beret. Warm orange knit vest over a white collared shirt with a tiny bow, small lanyard badge, brown shorts, white socks, brown shoes."
+    },
+    {
+      "id": "claude-hana",
+      "kind": "claude",
+      "name": "Hana",
+      "gender": "female",
+      "description": "Medium skin. Pastel pink hair in two round buns. Warm orange oversized hoodie, small lanyard badge, denim overall shorts, yellow sneakers."
+    },
+    {
+      "id": "claude-taro",
+      "kind": "claude",
+      "name": "Taro",
+      "gender": "male",
+      "description": "Deep brown skin. Short curly black hair. Warm orange zip-up track jacket over a white tee, small lanyard badge, khaki cargo pants, white high-top sneakers."
+    },
+    {
+      "id": "kiro-luna",
+      "kind": "kiro",
+      "name": "Luna",
+      "gender": "female",
+      "description": "Light skin. Lavender hair in a high ponytail with a star hair clip. Soft purple hoodie, a tiny white ghost keychain dangling from the belt, black skirt, purple sneakers."
+    },
+    {
+      "id": "kiro-sora",
+      "kind": "kiro",
+      "name": "Sora",
+      "gender": "male",
+      "description": "Fair skin. Messy sky-blue hair, square glasses. Purple cardigan over a white tee, a tiny white ghost keychain dangling from the belt, dark jeans, white sneakers."
+    },
+    {
+      "id": "kiro-momo",
+      "kind": "kiro",
+      "name": "Momo",
+      "gender": "female",
+      "description": "Tan skin. Brown curly bob. Purple hoodie with the cat-ear hood up, a tiny white ghost keychain dangling from the pocket, grey shorts, striped knee socks, purple shoes."
+    },
+    {
+      "id": "kiro-jin",
+      "kind": "kiro",
+      "name": "Jin",
+      "gender": "male",
+      "description": "Medium-brown skin. Short black buzz cut, small silver earring. Purple bomber jacket over a black tee, a tiny white ghost keychain dangling from the belt, beige chinos, black sneakers."
+    },
+    {
+      "id": "opencode-nao",
+      "kind": "opencode",
+      "name": "Nao",
+      "gender": "male",
+      "description": "Light skin. Messy black hair with one mint-green streak, rectangular glasses. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black jogger pants, white-and-mint sneakers."
+    },
+    {
+      "id": "opencode-rin",
+      "kind": "opencode",
+      "name": "Rin",
+      "gender": "female",
+      "description": "Medium skin. Shoulder-length dark navy-blue hair with a small mint hairclip, sleepy confident eyes. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Grey pleated skirt, black knee socks, white sneakers."
+    },
+    {
+      "id": "opencode-dex",
+      "kind": "opencode",
+      "name": "Dex",
+      "gender": "male",
+      "description": "Deep brown skin. Short black twists, a small gold stud earring. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Dark cargo pants, chunky white sneakers."
+    },
+    {
+      "id": "opencode-ivy",
+      "kind": "opencode",
+      "name": "Ivy",
+      "gender": "female",
+      "description": "Fair freckled skin. Wavy auburn hair in a low ponytail, charcoal beanie. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black leggings, mint-green high-top sneakers."
+    },
+    {
+      "id": "other-aki",
+      "kind": "other",
+      "name": "Aki",
+      "gender": "male",
+      "description": "Light skin. Short teal hair swept to one side. Cozy grey sweater, teal lanyard badge, navy trousers, white sneakers."
+    },
+    {
+      "id": "other-nori",
+      "kind": "other",
+      "name": "Nori",
+      "gender": "female",
+      "description": "Freckled fair skin. Ginger hair in a long side braid. Mustard-yellow cardigan over a white blouse, coral lanyard badge, brown skirt, red shoes."
+    },
+    {
+      "id": "other-sam",
+      "kind": "other",
+      "name": "Sam",
+      "gender": "female",
+      "description": "Dark skin. Black hair in a top bun, blue bandana headband. Beige denim jacket over a white tee, blue lanyard badge, black trousers, white sneakers."
+    },
+    {
+      "id": "other-pip",
+      "kind": "other",
+      "name": "Pip",
+      "gender": "male",
+      "description": "Medium skin. Fluffy light-brown hair, sleepy droopy eyes. Mint-blue hoodie, pink lanyard badge, grey trousers, brown boots."
+    }
+  ]
+}
