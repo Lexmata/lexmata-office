@@ -193,7 +193,8 @@ async function build() {
       const ref = FRAMES[i].startsWith('back') ? standing.back : standing.front;
       frames[FRAMES[i]] = { w: ow, h: oh, seated: i < COLS || h < ref * 0.9 };
     }
-    manifest[member.id] = { kind: member.kind, name: member.name, gender: member.gender, frames };
+    // `hands`: height of the keyboard's top edge in the typing frame, measured by eye (see cast.json).
+    manifest[member.id] = { kind: member.kind, name: member.name, gender: member.gender, hands: member.hands, frames };
     console.log(`${member.id}: ${Object.keys(frames).length} frames`);
   }
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
