@@ -1,6 +1,6 @@
 import type { PoseName } from '../anim/poses';
-import { fnv1a } from '../character/prng';
-import { kindClass, type KindClass } from '../character/dna';
+import { fnv1a } from '../anim/prng';
+import { kindClass, type KindClass } from './kinds';
 
 /** Frames in every sprite sheet, in grid order (see scripts/sprites/build.mjs). */
 export const FRAMES = [

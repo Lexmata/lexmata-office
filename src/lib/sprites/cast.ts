@@ -1,15 +1,15 @@
 import { SRGBColorSpace, TextureLoader, type Texture } from 'three';
 import manifestJson from './cast/manifest.json';
 import { FRAMES, type CastEntry, type FrameName } from './frames';
-import type { KindClass } from '../character/dna';
+import type { KindClass } from './kinds';
 
-type ManifestEntry = { kind: KindClass; name: string; frames: Partial<Record<FrameName, { w: number; h: number }>> };
+type ManifestEntry = { kind: KindClass; name: string; gender?: 'male' | 'female'; frames: Partial<Record<FrameName, { w: number; h: number; seated?: boolean }>> };
 const manifest = manifestJson as Record<string, ManifestEntry>;
 
 /** Every frame image, bundled by Vite. */
 const urls = import.meta.glob('./cast/*/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-export type SpriteFrame = { url: string; w: number; h: number };
+export type SpriteFrame = { url: string; w: number; h: number; seated?: boolean };
 export type SpriteCast = CastEntry & { frames: Record<FrameName, SpriteFrame> };
 
 /** Cast members with a complete set of frames. */

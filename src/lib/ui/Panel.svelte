@@ -3,9 +3,7 @@
   import { ui } from '../state/ui.svelte';
   import { workerStore } from '../state/workers.svelte';
   import { STATUS_COLOR } from '../office/status';
-  import { settings } from '../state/settings.svelte';
   import CastPicker from './CastPicker.svelte';
-  import Customiser from './Customiser.svelte';
   import { STATUS_LABEL, duration, whereLabel } from './format';
 
   const PEEK_LINES = 40;
@@ -168,14 +166,10 @@
     {#if seed}
       <section class="custom">
         <button class="toggle" aria-expanded={customising} onclick={() => (customising = !customising)}>
-          {customising ? '▾' : '▸'} Customise their look
+          {customising ? '▾' : '▸'} Change character
         </button>
         {#if customising}
-          {#if settings.style === 'sprites'}
-            <CastPicker {seed} kind={worker.kind} />
-          {:else}
-            <Customiser {seed} kind={worker.kind} />
-          {/if}
+          <CastPicker {seed} kind={worker.kind} />
         {/if}
       </section>
     {/if}

@@ -1,4 +1,4 @@
-import { JOINT_NAMES, type JointName, type Pose, type Vec3 } from '../character/rig';
+import { JOINT_NAMES, type JointName, type Pose, type Vec3 } from './rig';
 
 /** Seated at a desk, leaning in a little, hands toward the keyboard. */
 export const SEATED: Pose = {
@@ -152,7 +152,7 @@ export function walkBob(phase: number, amount = 1): number {
   return Math.abs(Math.sin(phase)) * 0.035 * amount;
 }
 
-/** Characters at desks are drawn a little larger than in the gallery, to read at office zoom. */
+/** World scale for poses at desks, so the rig's proportions line up with the office furniture. */
 export const OFFICE_SCALE = 1.2;
 /** Height of the hips above the floor when sitting on the chair. */
 const SEATED_HIPS = 0.56;

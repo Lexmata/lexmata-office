@@ -1,4 +1,4 @@
-import type { ExpressionName } from '../character/expressions';
+import type { ExpressionName } from './expressions';
 import type { WorkerStatus } from '../state/types';
 import type { PoseName } from './poses';
 

@@ -1,7 +1,5 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core';
-  import { settings } from '../state/settings.svelte';
-  import { CAST } from '../sprites/cast';
   import NetworkBadge from './NetworkBadge.svelte';
 
   /** Opens the always-on-top mini office (or, in the browser, the mini route). */
@@ -13,14 +11,6 @@
 
 <div class="bar">
   <button title="Mini mode: a small always-on-top office" onclick={open}>▣ Mini mode</button>
-  {#if CAST.length > 0}
-    <button
-      title="Switch between the anime chibi sprites and the 3D figures"
-      onclick={() => (settings.style = settings.style === 'sprites' ? '3d' : 'sprites')}
-    >
-      {settings.style === 'sprites' ? '✦ Chibi sprites' : '◆ 3D figures'}
-    </button>
-  {/if}
   <NetworkBadge />
 </div>
 

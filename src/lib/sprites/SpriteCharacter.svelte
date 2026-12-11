@@ -1,7 +1,7 @@
 <script lang="ts">
   import { T, useTask, useThrelte } from '@threlte/core';
   import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-  import type { JointName } from '../character/rig';
+  import type { JointName } from '../anim/rig';
   import { SEATED_FRAMES, type FrameName } from './frames';
   import { frameTexture, type SpriteCast } from './cast';
 
@@ -25,7 +25,9 @@
   const w = $derived(current.w * unit);
   const h = $derived(current.h * unit);
   /** Seated frames rest on the chair: lift them so the seat meets the cushion. */
-  const lift = $derived(SEATED_FRAMES.has(frame) ? 0.22 : 0);
+  // The build measures whether each drawing actually sits; older manifests fall back to the pose list.
+  const seated = $derived(cast.frames[frame]?.seated ?? SEATED_FRAMES.has(frame));
+  const lift = $derived(seated ? 0.22 : 0);
 
   const geometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const material = new MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: DoubleSide, depthWrite: true });
@@ -79,7 +81,7 @@
   </T.Group>
   <T is={head} />
   <!-- soft contact shadow -->
-  {#if !SEATED_FRAMES.has(frame)}
+  {#if !seated}
     <T.Mesh rotation.x={-Math.PI / 2} position.y={0.012} scale={[w * 0.5, w * 0.32, 1]}>
       <T.CircleGeometry args={[1, 24]} />
       <T.MeshBasicMaterial color="#5b4a3c" transparent opacity={0.18} depthWrite={false} />
