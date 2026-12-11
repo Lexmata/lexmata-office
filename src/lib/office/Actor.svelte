@@ -22,6 +22,7 @@
   import type { ActorRegistry } from './actors';
   import Bubble from './effects/Bubble.svelte';
   import CodeBits from './effects/CodeBits.svelte';
+  import KeyTaps from './effects/KeyTaps.svelte';
   import Confetti from './effects/Confetti.svelte';
   import RainCloud from './effects/RainCloud.svelte';
   import Steam from './effects/Steam.svelte';
@@ -201,7 +202,7 @@
 >
   {#if sprite}
     {#key sprite.id}
-      <SpriteCharacter cast={sprite} {frame} {flip} {tint} bind:joints />
+      <SpriteCharacter cast={sprite} {frame} {flip} {tint} seed={animator.seed} bind:joints />
     {/key}
   {/if}
   <!-- What they picked up in the break room, held in front (local +z faces where they look). -->
@@ -271,6 +272,7 @@
 <T.Group position={deskAt.position} rotation.y={deskAt.rotation}>
   {#if effects.includes('typing')}
     <CodeBits position={[0, 1.3, -0.25]} />
+    <KeyTaps position={[0, 0.82, 0.1]} seed={animator.seed} />
   {/if}
   {#if effects.includes('steam')}
     <Steam position={[0.55, 0.93, 0.05]} />
