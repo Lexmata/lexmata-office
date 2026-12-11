@@ -1,0 +1,1 @@
+src/lib/sprites/cast/**/*.webp filter=lfs diff=lfs merge=lfs -text

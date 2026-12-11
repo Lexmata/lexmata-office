@@ -2,6 +2,7 @@
   "name": "lexmata-office",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "scripts": {
