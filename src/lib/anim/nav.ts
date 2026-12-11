@@ -4,25 +4,41 @@ import type { Point, Rect } from '../office/fixtures';
 export const CLEARANCE = 0.22;
 
 /**
- * A walkable grid over a square room centred on the origin, with A* routing
+ * A walkable grid over a floor made of one or more rectangles (a square room
+ * centred on the origin, or rooms joined through doorways), with A* routing
  * and string-pulling, so walkers take short, natural paths around desks.
  */
 export class NavGrid {
   readonly cols: number;
+  readonly rows: number;
+  readonly #min: Point;
   readonly #blocked: Uint8Array;
 
   constructor(
-    readonly size: number,
+    /** The floor: a square room's size, or the rectangles walkers may stand in. */
+    floor: number | readonly Rect[],
     obstacles: readonly Rect[],
     readonly cell = 0.2,
   ) {
-    this.cols = Math.max(1, Math.round(size / cell));
-    this.#blocked = new Uint8Array(this.cols * this.cols);
-    const half = size / 2;
-    for (let r = 0; r < this.cols; r++) {
+    const areas: readonly Rect[] =
+      typeof floor === 'number' ? [{ minX: -floor / 2, maxX: floor / 2, minZ: -floor / 2, maxZ: floor / 2 }] : floor;
+    const minX = Math.min(...areas.map((a) => a.minX));
+    const minZ = Math.min(...areas.map((a) => a.minZ));
+    this.#min = [minX, minZ];
+    this.cols = Math.max(1, Math.round((Math.max(...areas.map((a) => a.maxX)) - minX) / cell));
+    this.rows = Math.max(1, Math.round((Math.max(...areas.map((a) => a.maxZ)) - minZ) / cell));
+    this.#blocked = new Uint8Array(this.cols * this.rows);
+    const onFloor = (x: number, z: number) => areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ);
+    for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
         const [x, z] = this.center(c, r);
-        const nearWall = x < -half + CLEARANCE || x > half - CLEARANCE || z < -half + CLEARANCE || z > half - CLEARANCE;
+        // A walker's whole footprint must be on the floor, so doorways between areas stay open.
+        const nearWall = !(
+          onFloor(x - CLEARANCE, z - CLEARANCE) &&
+          onFloor(x + CLEARANCE, z - CLEARANCE) &&
+          onFloor(x - CLEARANCE, z + CLEARANCE) &&
+          onFloor(x + CLEARANCE, z + CLEARANCE)
+        );
         const hit = obstacles.some(
           (o) => x > o.minX - CLEARANCE && x < o.maxX + CLEARANCE && z > o.minZ - CLEARANCE && z < o.maxZ + CLEARANCE,
         );
@@ -32,18 +48,19 @@ export class NavGrid {
   }
 
   center(c: number, r: number): Point {
-    const half = this.size / 2;
-    return [-half + (c + 0.5) * this.cell, -half + (r + 0.5) * this.cell];
+    return [this.#min[0] + (c + 0.5) * this.cell, this.#min[1] + (r + 0.5) * this.cell];
   }
 
   cellOf([x, z]: Point): [number, number] {
-    const half = this.size / 2;
-    const clamp = (v: number) => Math.min(this.cols - 1, Math.max(0, v));
-    return [clamp(Math.floor((x + half) / this.cell)), clamp(Math.floor((z + half) / this.cell))];
+    const clamp = (v: number, n: number) => Math.min(n - 1, Math.max(0, v));
+    return [
+      clamp(Math.floor((x - this.#min[0]) / this.cell), this.cols),
+      clamp(Math.floor((z - this.#min[1]) / this.cell), this.rows),
+    ];
   }
 
   blocked(c: number, r: number): boolean {
-    if (c < 0 || r < 0 || c >= this.cols || r >= this.cols) return true;
+    if (c < 0 || r < 0 || c >= this.cols || r >= this.rows) return true;
     return this.#blocked[r * this.cols + c] === 1;
   }
 
@@ -67,14 +84,15 @@ export class NavGrid {
     const [sc, sr] = this.cellOf(from);
     const [gc, gr] = this.cellOf(to);
     const n = this.cols;
+    const total = this.cols * this.rows;
     const start = sr * n + sc;
     const goal = gr * n + gc;
     if (start === goal) return [to];
 
     const open = (i: number) => i === start || i === goal || this.#blocked[i] === 0;
-    const g = new Float64Array(n * n).fill(Infinity);
-    const came = new Int32Array(n * n).fill(-1);
-    const closed = new Uint8Array(n * n);
+    const g = new Float64Array(total).fill(Infinity);
+    const came = new Int32Array(total).fill(-1);
+    const closed = new Uint8Array(total);
     const h = (i: number) => {
       const dc = Math.abs((i % n) - gc);
       const dr = Math.abs(Math.floor(i / n) - gr);
@@ -98,7 +116,7 @@ export class NavGrid {
           if (!dc && !dr) continue;
           const nc = c + dc;
           const nr = r + dr;
-          if (nc < 0 || nr < 0 || nc >= n || nr >= n) continue;
+          if (nc < 0 || nr < 0 || nc >= n || nr >= this.rows) continue;
           const j = nr * n + nc;
           if (!open(j) || closed[j]) continue;
           // No cutting corners past a blocked cell.

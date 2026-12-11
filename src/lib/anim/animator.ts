@@ -25,6 +25,8 @@ export type Places = {
   doorIn: Point;
   /** Outside the room, behind the wall. */
   doorOut: Point;
+  /** The spot held for this actor in the break room, and the way to face there; absent when none is held. */
+  break?: { spot: Point; yaw: number } | null;
 };
 
 export type LookTargets = {
@@ -137,7 +139,17 @@ export class Animator {
   }
 
   #goalPoint(goal: Goal, places: Places): Point {
-    return goal === 'seat' ? places.stand : goal === 'cooler' ? places.cooler : places.doorOut;
+    switch (goal) {
+      case 'seat':
+        return places.stand;
+      case 'cooler':
+        return places.cooler;
+      case 'break':
+        // Lost the spot somehow (the room changed): stay by the desk until the break ends.
+        return places.break?.spot ?? places.stand;
+      case 'door':
+        return places.doorOut;
+    }
   }
 
   #route(target: Point, goal: Goal, places: Places, nav: NavGrid): void {
@@ -196,7 +208,7 @@ export class Animator {
     const t = this.#time;
 
     // Behaviour.
-    this.machine = step(this.machine, { now, status, removed });
+    this.machine = step(this.machine, { now, status, removed, canBreak: !!places.break });
     let out = output(this.machine, now);
     const goal = out.goal;
     const goalPt = this.#goalPoint(goal, places);
@@ -249,6 +261,8 @@ export class Animator {
       this.yaw = dampAngle(this.yaw, yaw, 12, dt);
     } else if (!moving && this.machine.mode === 'cooler' && this.machine.arrived) {
       this.yaw = dampAngle(this.yaw, places.coolerYaw, 6, dt);
+    } else if (!moving && this.machine.mode === 'break' && this.machine.arrived && places.break) {
+      this.yaw = dampAngle(this.yaw, places.break.yaw, 6, dt);
     } else if (!moving && goal === 'seat') {
       this.yaw = dampAngle(this.yaw, places.seatYaw, 6, dt);
     }

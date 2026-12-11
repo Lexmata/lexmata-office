@@ -12,13 +12,15 @@ import type { PoseName } from './poses';
  * - `seat`: at the desk; the pose follows the status.
  * - `cheer`: just finished; standing at the desk with a check bubble.
  * - `cooler`: walking to the water cooler, lingering there, then `back`.
- * - `back`: walking from the cooler to the seat.
+ * - `break`: idle for a while, so off to the break room (ping-pong, coffee or
+ *   the fridge), staying a while once there, then `back`.
+ * - `back`: walking from the cooler or the break room to the seat.
  * - `leave`: the worker is gone; walking out of the door.
  * - `gone`: out of the door; the scene can drop the actor.
  */
-export type Mode = 'enter' | 'seat' | 'cheer' | 'cooler' | 'back' | 'leave' | 'gone';
+export type Mode = 'enter' | 'seat' | 'cheer' | 'cooler' | 'break' | 'back' | 'leave' | 'gone';
 
-export type Goal = 'seat' | 'cooler' | 'door';
+export type Goal = 'seat' | 'cooler' | 'break' | 'door';
 
 export type MachineState = {
   mode: Mode;
@@ -34,6 +36,12 @@ export type MachineState = {
   visitedCooler: boolean;
   /** Seed for the idle fidget timeline. */
   seed: number;
+  /** Clock after which an idle worker may next take a break. */
+  breakAt: number;
+  /** Seconds to stay in the break room on the current break. */
+  breakStay: number;
+  /** Breaks taken so far, to vary where each one goes. */
+  breaks: number;
 };
 
 export type Output = {
@@ -53,6 +61,12 @@ export const CHEER_SECS = 3;
 export const COOLER_AFTER_SECS = 30;
 /** Seconds spent at the cooler. */
 export const COOLER_STAY_SECS = 8;
+/** Idle seconds before the first trip to the break room. */
+export const BREAK_AFTER_SECS = 40;
+/** Seconds back at the desk before another break. */
+export const BREAK_EVERY_SECS = 120;
+/** Shortest stay in the break room; each break adds up to 20s more. */
+export const BREAK_STAY_SECS = 25;
 /** Idle seconds before the face goes sleepy. */
 export const SLEEPY_AFTER_SECS = 600;
 /** Seconds of confetti after finishing. */
@@ -67,7 +81,15 @@ export function initial(status: WorkerStatus, now: number, seed: number, seated:
     arrived: seated,
     visitedCooler: false,
     seed,
+    breakAt: now + BREAK_AFTER_SECS + (seed % 15),
+    breakStay: BREAK_STAY_SECS,
+    breaks: 0,
   };
+}
+
+/** Whether an idle worker at their desk is due a break (if the break room has space). */
+export function breakDue(state: MachineState, now: number): boolean {
+  return state.mode === 'seat' && state.arrived && state.status === 'idle' && now >= state.breakAt;
 }
 
 function enter(state: MachineState, mode: Mode, now: number, arrived = false): MachineState {
@@ -81,6 +103,8 @@ export type Input = {
   removed?: boolean;
   /** The walker reached the goal of the current output this frame. */
   arrived?: boolean;
+  /** A spot in the break room is held for this worker, so a due break can start. */
+  canBreak?: boolean;
 };
 
 /** Advances the machine by one tick. Pure: returns a new state, or the same one if nothing changed. */
@@ -91,11 +115,15 @@ export function step(state: MachineState, input: Input): MachineState {
   if (input.status !== s.status) {
     const done = input.status === 'done';
     s = { ...s, status: input.status, statusSince: now, visitedCooler: done ? false : s.visitedCooler };
+    // Just gone idle: the first break comes after a while at the desk.
+    if (input.status === 'idle') s = { ...s, breakAt: now + BREAK_AFTER_SECS + (s.seed % 15) };
     // A fresh finish while at the desk: celebrate.
     if (done && s.mode === 'seat') s = enter(s, 'cheer', now, true);
     // Anything new while celebrating or away from the desk: back to work.
     if (!done && s.mode === 'cheer') s = enter(s, 'seat', now, true);
     else if (!done && s.mode === 'cooler') s = enter(s, 'back', now);
+    // Work (or anything but idling) calls them back from a break.
+    if (input.status !== 'idle' && s.mode === 'break') s = enter(s, 'back', now);
   }
 
   if (input.removed || s.status === 'gone') {
@@ -103,8 +131,10 @@ export function step(state: MachineState, input: Input): MachineState {
     if (s.mode !== 'leave') return enter(s, 'leave', now);
   }
 
-  // The cooler stay is timed from arrival, so restart the clock there.
-  if (input.arrived && !s.arrived) s = { ...s, arrived: true, since: s.mode === 'cooler' ? now : s.since };
+  // Cooler and break stays are timed from arrival, so restart the clock there.
+  if (input.arrived && !s.arrived) {
+    s = { ...s, arrived: true, since: s.mode === 'cooler' || s.mode === 'break' ? now : s.since };
+  }
 
   const elapsed = now - s.since;
   switch (s.mode) {
@@ -119,9 +149,18 @@ export function step(state: MachineState, input: Input): MachineState {
       if (s.status === 'done' && !s.visitedCooler && now - s.statusSince >= COOLER_AFTER_SECS) {
         return { ...enter(s, 'cooler', now), visitedCooler: true };
       }
+      if (input.canBreak && breakDue(s, now)) {
+        const stay = BREAK_STAY_SECS + (fnvMix(s.seed, s.breaks) % 21);
+        return { ...enter(s, 'break', now), breakStay: stay, breaks: s.breaks + 1 };
+      }
       return s;
     case 'cooler':
       if (s.arrived && elapsed >= COOLER_STAY_SECS) return enter(s, 'back', now);
+      return s;
+    case 'break':
+      if (s.arrived && elapsed >= s.breakStay) {
+        return { ...enter(s, 'back', now), breakAt: now + BREAK_EVERY_SECS + (fnvMix(s.seed, s.breaks) % 60) };
+      }
       return s;
     case 'leave':
       if (s.arrived) return enter(s, 'gone', now, true);
@@ -129,6 +168,11 @@ export function step(state: MachineState, input: Input): MachineState {
     case 'gone':
       return s;
   }
+}
+
+/** A small, stable spread of numbers from a seed and a counter. */
+function fnvMix(seed: number, n: number): number {
+  return Math.abs(Math.imul(seed + 1, 2654435761) ^ Math.imul(n + 1, 40503)) >>> 0;
 }
 
 /** Pose for a worker sitting at the desk, by status, with idle fidgets on a seeded timeline. */
@@ -176,6 +220,8 @@ export function goalOf(mode: Mode): Goal {
   switch (mode) {
     case 'cooler':
       return 'cooler';
+    case 'break':
+      return 'break';
     case 'leave':
     case 'gone':
       return 'door';
@@ -192,7 +238,7 @@ export function output(state: MachineState, now: number): Output {
   let pose: PoseName;
   if (walking) pose = 'walk';
   else if (state.mode === 'cheer') pose = 'cheer';
-  else if (state.mode === 'cooler' || state.mode === 'gone') pose = 'standing';
+  else if (state.mode === 'cooler' || state.mode === 'break' || state.mode === 'gone') pose = 'standing';
   else pose = seatedPose(state, now);
 
   const atDesk = state.mode === 'seat' || state.mode === 'cheer';

@@ -11,7 +11,9 @@
   import type { Worker } from '../state/types';
   import Actor from './Actor.svelte';
   import { ActorRegistry } from './actors';
-  import { fixtures, obstacles } from './fixtures';
+  import BreakRoom from './BreakRoom.svelte';
+  import { BREAK_W, fixtures, floorAreas, obstacles } from './fixtures';
+  import { Lounge } from './lounge';
   import { hourOf, lightingAt } from './lighting';
   import { layoutPods, roomSizeFor, type Pod as PodLayout } from './layout';
   import Pod from './Pod.svelte';
@@ -60,8 +62,10 @@
     pods.length > 0 || mini ? pods : [{ key: 'empty', name: 'No agents yet', host: 'local', position: [0, 0, 0], seats: [] }],
   );
   const roomSize = $derived(roomSizeFor(shown.length));
-  const half = $derived(roomSize / 2 + 1);
-  const nav = $derived(new NavGrid(roomSize, obstacles(shown, roomSize)));
+  // Shadows cover the office and the break room beside it.
+  const half = $derived(roomSize / 2 + (mini ? 1 : BREAK_W + 1));
+  const nav = $derived(new NavGrid(mini ? roomSize : floorAreas(roomSize), obstacles(shown, roomSize)));
+  const lounge = new Lounge();
 
   type ActorInfo = { id: string; worker: Worker; pod: PodLayout; desk: number; seed: string; seated: boolean };
 
@@ -126,10 +130,10 @@
   position={[12, 12, 12]}
   zoom={mini
     ? Math.min($viewport.width, $viewport.height) / (Math.max(roomSize - 2, 4) * 1.25)
-    : (85 * 9) / roomSize} near={-50} far={200}>
+    : (85 * 9) / (roomSize + BREAK_W * 0.55)} near={-50} far={200}>
   <OrbitControls
     enableDamping
-    target={[0, 0.5, 0]}
+    target={[mini ? 0 : BREAK_W / 2, 0.5, 0]}
     minZoom={25}
     maxZoom={160}
     minPolarAngle={Math.PI / 5}
@@ -178,6 +182,8 @@
     onfloorleave={() => (cursor = null)}
   />
 
+  <BreakRoom size={roomSize} {lounge} {registry} />
+
   <Whiteboard position={place.whiteboard} count={tally.total} />
   <TrophyShelf position={place.trophies} trophies={trophiesFor(tally.total)} />
 {/if}
@@ -198,6 +204,7 @@
     {roomSize}
     {nav}
     {registry}
+    {lounge}
     {cursor}
     {tint}
     {mini}

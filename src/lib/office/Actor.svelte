@@ -3,7 +3,7 @@
   import { untrack } from 'svelte';
   import { Group, Vector3 } from 'three';
   import { Animator, type Places } from '../anim/animator';
-  import type { Effect } from '../anim/machine';
+  import { breakDue, type Effect } from '../anim/machine';
   import type { NavGrid } from '../anim/nav';
   import { SEAT_Z } from '../anim/poses';
   import { fnv1a } from '../anim/prng';
@@ -17,6 +17,7 @@
   import type { Worker } from '../state/types';
   import { ui } from '../state/ui.svelte';
   import { STATUS_LABEL, duration } from '../ui/format';
+  import { palette } from './palette';
   import { toon } from './toon';
   import type { ActorRegistry } from './actors';
   import Bubble from './effects/Bubble.svelte';
@@ -25,7 +26,8 @@
   import RainCloud from './effects/RainCloud.svelte';
   import Steam from './effects/Steam.svelte';
   import Zzz from './effects/Zzz.svelte';
-  import { deskPoint, deskTransform, fixtures, standSpot } from './fixtures';
+  import { breakRoom, deskPoint, deskTransform, fixtures, standSpot, type Venue } from './fixtures';
+  import type { Lounge } from './lounge';
   import type { Pod } from './layout';
 
   type Props = {
@@ -41,6 +43,8 @@
     roomSize: number;
     nav: NavGrid;
     registry: ActorRegistry;
+    /** Who is using what in the break room. */
+    lounge: Lounge;
     /** The cursor on the floor, lifted to head height, or null. */
     cursor: Vector3 | null;
     /** Day/night tint: sprites ignore scene lights. */
@@ -50,7 +54,7 @@
     ongone: (id: string) => void;
   };
 
-  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, cursor, tint = '#ffffff', mini = false, ongone }: Props = $props();
+  let { id, worker, pod, desk, seed, removed, seated, roomSize, nav, registry, lounge, cursor, tint = '#ffffff', mini = false, ongone }: Props = $props();
 
   // Their chosen chibi, else the one their seed and kind pick.
   const sprite = $derived(
@@ -86,6 +90,12 @@
     return mini ? { ...p, cooler: p.stand, coolerYaw: p.seatYaw, doorIn: p.stand, doorOut: p.stand } : p;
   });
   const deskAt = $derived(deskTransform(pod, desk));
+  const lounging = $derived(breakRoom(roomSize).spots);
+
+  /** The break-room venue held for this actor, if any; `using` once they are there. */
+  let venue: Venue | null = null;
+  let using = $state<Venue | null>(null);
+  let paddle = $state<Group>();
 
   const animator = untrack(() => new Animator(worker.status, fnv1a(id) % 1000, places, seated, performance.now() / 1000));
 
@@ -114,7 +124,16 @@
     if (!body || !joints) return;
     const step = Math.min(dt, 0.1);
     const near = cursor && Math.hypot(cursor.x - body.position.x, cursor.z - body.position.z) < 1.8 ? cursor : null;
-    animator.update(step, performance.now() / 1000, worker.status, removed, places, nav, body, joints, {
+    const now = performance.now() / 1000;
+    // Hold a spot in the break room from when a break is due until heading back.
+    const m = animator.machine;
+    if (!venue && !mini && !removed && breakDue(m, now)) venue = lounge.claim(id, animator.seed, m.breaks);
+    else if (venue && m.mode !== 'break' && !breakDue(m, now)) {
+      lounge.release(id);
+      venue = null;
+    }
+    const here = venue ? { ...places, break: lounging[venue] } : places;
+    animator.update(step, now, worker.status, removed, here, nav, body, joints, {
       cursor: near,
       neighbour: registry.neighbour(id, pod.key),
       camera: camera.current.position,
@@ -132,6 +151,10 @@
       // A little waddle while walking.
       if (joints.root) joints.root.rotation.z = animator.pose === 'walk' ? Math.sin(animator.stepPhase) * 0.06 : 0;
     }
+    const there = venue && animator.machine.mode === 'break' && animator.machine.arrived && !animator.walking ? venue : null;
+    if (there !== using) using = there;
+    if (paddle) paddle.rotation.y = Math.sin(now * 6.6 + animator.seed) * 0.6;
+
     const fx = animator.effects;
     if (fx.join() !== effects.join()) {
       if (fx.includes('confetti') && !effects.includes('confetti')) confetti++;
@@ -152,7 +175,10 @@
     }
   });
 
-  $effect(() => () => registry.remove(id));
+  $effect(() => () => {
+    registry.remove(id);
+    lounge.release(id);
+  });
 </script>
 
 <T.Group
@@ -177,6 +203,28 @@
     {#key sprite.id}
       <SpriteCharacter cast={sprite} {frame} {flip} {tint} bind:joints />
     {/key}
+  {/if}
+  <!-- What they picked up in the break room, held in front (local +z faces where they look). -->
+  {#if using === 'pingpongL' || using === 'pingpongR'}
+    <T.Group bind:ref={paddle} position={[0.16, 0.82, 0.3]}>
+      <T.Mesh rotation.z={Math.PI / 2} position={[0, 0, 0]} castShadow material={toon('#d94f4f')}>
+        <T.CylinderGeometry args={[0.08, 0.08, 0.015, 16]} />
+      </T.Mesh>
+      <T.Mesh position={[0, -0.1, 0]} material={toon('#c99a6e')}>
+        <T.BoxGeometry args={[0.012, 0.09, 0.025]} />
+      </T.Mesh>
+    </T.Group>
+  {:else if using === 'coffee'}
+    <T.Group position={[0.12, 0.68, 0.22]}>
+      <T.Mesh castShadow material={toon(palette.mug)}>
+        <T.CylinderGeometry args={[0.045, 0.04, 0.09, 12]} />
+      </T.Mesh>
+      <Steam position={[0, 0.05, 0]} />
+    </T.Group>
+  {:else if using === 'fridge'}
+    <T.Mesh position={[0.12, 0.68, 0.22]} castShadow material={toon('#f2994a')}>
+      <T.BoxGeometry args={[0.06, 0.1, 0.045]} />
+    </T.Mesh>
   {/if}
 </T.Group>
 
