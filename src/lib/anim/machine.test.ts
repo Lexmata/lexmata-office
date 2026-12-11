@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BREAK_AFTER_SECS,
+  BREAK_EVERY_SECS,
+  BREAK_STAY_SECS,
   CHEER_SECS,
   COOLER_AFTER_SECS,
   COOLER_STAY_SECS,
   SLEEPY_AFTER_SECS,
+  breakDue,
   initial,
   output,
   step,
@@ -124,5 +128,52 @@ describe('animation state machine', () => {
   it('returns the same state when nothing changes', () => {
     const s = initial('working', 0, 1, true);
     expect(step(s, { now: 1, status: 'working' })).toBe(s);
+  });
+});
+
+describe('break room trips', () => {
+  const idleAtDesk = () => initial('idle', 0, 4, true);
+
+  it('waits a while idle, then goes on a break only when a spot is free', () => {
+    let s = idleAtDesk();
+    expect(breakDue(s, 10)).toBe(false);
+    const due = s.breakAt;
+    expect(due).toBeGreaterThanOrEqual(BREAK_AFTER_SECS);
+    s = step(s, { now: due, status: 'idle' });
+    expect(s.mode).toBe('seat');
+    expect(breakDue(s, due)).toBe(true);
+    s = step(s, { now: due, status: 'idle', canBreak: true });
+    expect(s.mode).toBe('break');
+    expect(output(s, due).goal).toBe('break');
+    expect(s.breakStay).toBeGreaterThanOrEqual(BREAK_STAY_SECS);
+  });
+
+  it('stays for the break once there, then heads back and waits before the next', () => {
+    let s = idleAtDesk();
+    s = step(s, { now: s.breakAt, status: 'idle', canBreak: true });
+    const arrive = s.since + 12;
+    s = step(s, { now: arrive, status: 'idle', arrived: true });
+    expect(s.arrived).toBe(true);
+    expect(output(s, arrive).pose).toBe('standing');
+    s = step(s, { now: arrive + s.breakStay - 1, status: 'idle' });
+    expect(s.mode).toBe('break');
+    const leave = arrive + s.breakStay;
+    s = step(s, { now: leave, status: 'idle' });
+    expect(s.mode).toBe('back');
+    expect(s.breakAt).toBeGreaterThanOrEqual(leave + BREAK_EVERY_SECS);
+  });
+
+  it('comes back from a break as soon as there is work', () => {
+    let s = idleAtDesk();
+    s = step(s, { now: s.breakAt, status: 'idle', canBreak: true });
+    s = step(s, { now: s.since + 5, status: 'working' });
+    expect(s.mode).toBe('back');
+    expect(output(s, s.since).goal).toBe('seat');
+  });
+
+  it('never breaks while busy', () => {
+    const s = initial('working', 0, 4, true);
+    expect(breakDue(s, 10_000)).toBe(false);
+    expect(step(s, { now: 10_000, status: 'working', canBreak: true }).mode).toBe('seat');
   });
 });
