@@ -6,126 +6,144 @@
       "kind": "claude",
       "name": "Kai",
       "gender": "male",
-      "description": "Fair skin. Short messy chestnut-brown hair with an ahoge. Warm orange hoodie over a white t-shirt, small lanyard badge, navy trousers, white sneakers."
+      "description": "Fair skin. Short messy chestnut-brown hair with an ahoge. Warm orange hoodie over a white t-shirt, small lanyard badge, navy trousers, white sneakers.",
+      "hands": 0.23
     },
     {
       "id": "claude-mina",
       "kind": "claude",
       "name": "Mina",
       "gender": "female",
-      "description": "Light skin. Long straight black hair with blunt bangs, round thin glasses. Warm orange cardigan over a cream blouse, small lanyard badge, dark plaid pleated skirt, black tights, brown loafers."
+      "description": "Light skin. Long straight black hair with blunt bangs, round thin glasses. Warm orange cardigan over a cream blouse, small lanyard badge, dark plaid pleated skirt, black tights, brown loafers.",
+      "hands": 0.24
     },
     {
       "id": "claude-ren",
       "kind": "claude",
       "name": "Ren",
       "gender": "male",
-      "description": "Tan skin. Spiky golden-blond hair, white headphones around the neck. Warm orange hoodie with little cat ears on the hood, small lanyard badge, grey joggers, red sneakers."
+      "description": "Tan skin. Spiky golden-blond hair, white headphones around the neck. Warm orange hoodie with little cat ears on the hood, small lanyard badge, grey joggers, red sneakers.",
+      "hands": 0.22
     },
     {
       "id": "claude-yuki",
       "kind": "claude",
       "name": "Yuki",
       "gender": "female",
-      "description": "Pale skin. Fluffy silver-white bob haircut, small beret. Warm orange knit vest over a white collared shirt with a tiny bow, small lanyard badge, brown shorts, white socks, brown shoes."
+      "description": "Pale skin. Fluffy silver-white bob haircut, small beret. Warm orange knit vest over a white collared shirt with a tiny bow, small lanyard badge, brown shorts, white socks, brown shoes.",
+      "hands": 0.21
     },
     {
       "id": "claude-hana",
       "kind": "claude",
       "name": "Hana",
       "gender": "female",
-      "description": "Medium skin. Pastel pink hair in two round buns. Warm orange oversized hoodie, small lanyard badge, denim overall shorts, yellow sneakers."
+      "description": "Medium skin. Pastel pink hair in two round buns. Warm orange oversized hoodie, small lanyard badge, denim overall shorts, yellow sneakers.",
+      "hands": 0.25
     },
     {
       "id": "claude-taro",
       "kind": "claude",
       "name": "Taro",
       "gender": "male",
-      "description": "Deep brown skin. Short curly black hair. Warm orange zip-up track jacket over a white tee, small lanyard badge, khaki cargo pants, white high-top sneakers."
+      "description": "Deep brown skin. Short curly black hair. Warm orange zip-up track jacket over a white tee, small lanyard badge, khaki cargo pants, white high-top sneakers.",
+      "hands": 0.24
     },
     {
       "id": "kiro-luna",
       "kind": "kiro",
       "name": "Luna",
       "gender": "female",
-      "description": "Light skin. Lavender hair in a high ponytail with a star hair clip. Soft purple hoodie, a tiny white ghost keychain dangling from the belt, black skirt, purple sneakers."
+      "description": "Light skin. Lavender hair in a high ponytail with a star hair clip. Soft purple hoodie, a tiny white ghost keychain dangling from the belt, black skirt, purple sneakers.",
+      "hands": 0.2
     },
     {
       "id": "kiro-sora",
       "kind": "kiro",
       "name": "Sora",
       "gender": "male",
-      "description": "Fair skin. Messy sky-blue hair, square glasses. Purple cardigan over a white tee, a tiny white ghost keychain dangling from the belt, dark jeans, white sneakers."
+      "description": "Fair skin. Messy sky-blue hair, square glasses. Purple cardigan over a white tee, a tiny white ghost keychain dangling from the belt, dark jeans, white sneakers.",
+      "hands": 0.17
     },
     {
       "id": "kiro-momo",
       "kind": "kiro",
       "name": "Momo",
       "gender": "female",
-      "description": "Tan skin. Brown curly bob. Purple hoodie with the cat-ear hood up, a tiny white ghost keychain dangling from the pocket, grey shorts, striped knee socks, purple shoes."
+      "description": "Tan skin. Brown curly bob. Purple hoodie with the cat-ear hood up, a tiny white ghost keychain dangling from the pocket, grey shorts, striped knee socks, purple shoes.",
+      "hands": 0.24
     },
     {
       "id": "kiro-jin",
       "kind": "kiro",
       "name": "Jin",
       "gender": "male",
-      "description": "Medium-brown skin. Short black buzz cut, small silver earring. Purple bomber jacket over a black tee, a tiny white ghost keychain dangling from the belt, beige chinos, black sneakers."
+      "description": "Medium-brown skin. Short black buzz cut, small silver earring. Purple bomber jacket over a black tee, a tiny white ghost keychain dangling from the belt, beige chinos, black sneakers.",
+      "hands": 0.2
     },
     {
       "id": "opencode-nao",
       "kind": "opencode",
       "name": "Nao",
       "gender": "male",
-      "description": "Light skin. Messy black hair with one mint-green streak, rectangular glasses. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black jogger pants, white-and-mint sneakers."
+      "description": "Light skin. Messy black hair with one mint-green streak, rectangular glasses. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black jogger pants, white-and-mint sneakers.",
+      "hands": 0.19
     },
     {
       "id": "opencode-rin",
       "kind": "opencode",
       "name": "Rin",
       "gender": "female",
-      "description": "Medium skin. Shoulder-length dark navy-blue hair with a small mint hairclip, sleepy confident eyes. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Grey pleated skirt, black knee socks, white sneakers."
+      "description": "Medium skin. Shoulder-length dark navy-blue hair with a small mint hairclip, sleepy confident eyes. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Grey pleated skirt, black knee socks, white sneakers.",
+      "hands": 0.26
     },
     {
       "id": "opencode-dex",
       "kind": "opencode",
       "name": "Dex",
       "gender": "male",
-      "description": "Deep brown skin. Short black twists, a small gold stud earring. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Dark cargo pants, chunky white sneakers."
+      "description": "Deep brown skin. Short black twists, a small gold stud earring. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Dark cargo pants, chunky white sneakers.",
+      "hands": 0.18
     },
     {
       "id": "opencode-ivy",
       "kind": "opencode",
       "name": "Ivy",
       "gender": "female",
-      "description": "Fair freckled skin. Wavy auburn hair in a low ponytail, charcoal beanie. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black leggings, mint-green high-top sneakers."
+      "description": "Fair freckled skin. Wavy auburn hair in a low ponytail, charcoal beanie. Charcoal-grey hooded zip jacket with mint-green trim and drawstrings, a tiny square pin shaped like a blinking text cursor on the chest, mint-green lanyard badge. Black leggings, mint-green high-top sneakers.",
+      "hands": 0.22
     },
     {
       "id": "other-aki",
       "kind": "other",
       "name": "Aki",
       "gender": "male",
-      "description": "Light skin. Short teal hair swept to one side. Cozy grey sweater, teal lanyard badge, navy trousers, white sneakers."
+      "description": "Light skin. Short teal hair swept to one side. Cozy grey sweater, teal lanyard badge, navy trousers, white sneakers.",
+      "hands": 0.2
     },
     {
       "id": "other-nori",
       "kind": "other",
       "name": "Nori",
       "gender": "female",
-      "description": "Freckled fair skin. Ginger hair in a long side braid. Mustard-yellow cardigan over a white blouse, coral lanyard badge, brown skirt, red shoes."
+      "description": "Freckled fair skin. Ginger hair in a long side braid. Mustard-yellow cardigan over a white blouse, coral lanyard badge, brown skirt, red shoes.",
+      "hands": 0.22
     },
     {
       "id": "other-sam",
       "kind": "other",
       "name": "Sam",
       "gender": "female",
-      "description": "Dark skin. Black hair in a top bun, blue bandana headband. Beige denim jacket over a white tee, blue lanyard badge, black trousers, white sneakers."
+      "description": "Dark skin. Black hair in a top bun, blue bandana headband. Beige denim jacket over a white tee, blue lanyard badge, black trousers, white sneakers.",
+      "hands": 0.18
     },
     {
       "id": "other-pip",
       "kind": "other",
       "name": "Pip",
       "gender": "male",
-      "description": "Medium skin. Fluffy light-brown hair, sleepy droopy eyes. Mint-blue hoodie, pink lanyard badge, grey trousers, brown boots."
+      "description": "Medium skin. Fluffy light-brown hair, sleepy droopy eyes. Mint-blue hoodie, pink lanyard badge, grey trousers, brown boots.",
+      "hands": 0.18
     }
   ]
 }

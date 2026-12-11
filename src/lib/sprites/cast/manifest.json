@@ -64,7 +64,8 @@
         "h": 241,
         "seated": false
       }
-    }
+    },
+    "hands": 0.23
   },
   "claude-mina": {
     "kind": "claude",
@@ -131,7 +132,8 @@
         "h": 233,
         "seated": false
       }
-    }
+    },
+    "hands": 0.24
   },
   "claude-ren": {
     "kind": "claude",
@@ -198,7 +200,8 @@
         "h": 248,
         "seated": false
       }
-    }
+    },
+    "hands": 0.22
   },
   "claude-yuki": {
     "kind": "claude",
@@ -265,7 +268,8 @@
         "h": 236,
         "seated": false
       }
-    }
+    },
+    "hands": 0.21
   },
   "claude-hana": {
     "kind": "claude",
@@ -332,7 +336,8 @@
         "h": 211,
         "seated": false
       }
-    }
+    },
+    "hands": 0.25
   },
   "claude-taro": {
     "kind": "claude",
@@ -399,7 +404,8 @@
         "h": 236,
         "seated": false
       }
-    }
+    },
+    "hands": 0.24
   },
   "kiro-luna": {
     "kind": "kiro",
@@ -466,7 +472,8 @@
         "h": 245,
         "seated": false
       }
-    }
+    },
+    "hands": 0.2
   },
   "kiro-sora": {
     "kind": "kiro",
@@ -533,7 +540,8 @@
         "h": 229,
         "seated": false
       }
-    }
+    },
+    "hands": 0.17
   },
   "kiro-momo": {
     "kind": "kiro",
@@ -600,7 +608,8 @@
         "h": 224,
         "seated": false
       }
-    }
+    },
+    "hands": 0.24
   },
   "kiro-jin": {
     "kind": "kiro",
@@ -667,7 +676,8 @@
         "h": 233,
         "seated": false
       }
-    }
+    },
+    "hands": 0.2
   },
   "opencode-nao": {
     "kind": "opencode",
@@ -734,7 +744,8 @@
         "h": 256,
         "seated": false
       }
-    }
+    },
+    "hands": 0.19
   },
   "opencode-rin": {
     "kind": "opencode",
@@ -801,7 +812,8 @@
         "h": 233,
         "seated": false
       }
-    }
+    },
+    "hands": 0.26
   },
   "opencode-ivy": {
     "kind": "opencode",
@@ -868,7 +880,8 @@
         "h": 209,
         "seated": false
       }
-    }
+    },
+    "hands": 0.22
   },
   "other-aki": {
     "kind": "other",
@@ -935,7 +948,8 @@
         "h": 232,
         "seated": false
       }
-    }
+    },
+    "hands": 0.2
   },
   "other-nori": {
     "kind": "other",
@@ -1002,7 +1016,8 @@
         "h": 247,
         "seated": false
       }
-    }
+    },
+    "hands": 0.22
   },
   "other-sam": {
     "kind": "other",
@@ -1069,7 +1084,8 @@
         "h": 246,
         "seated": false
       }
-    }
+    },
+    "hands": 0.18
   },
   "other-pip": {
     "kind": "other",
@@ -1136,7 +1152,8 @@
         "h": 227,
         "seated": false
       }
-    }
+    },
+    "hands": 0.18
   },
   "opencode-dex": {
     "kind": "opencode",
@@ -1203,6 +1220,7 @@
         "h": 260,
         "seated": false
       }
-    }
+    },
+    "hands": 0.18
   }
 }
